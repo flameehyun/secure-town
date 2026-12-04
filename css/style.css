@@ -2930,3 +2930,42 @@ body.raid-loss .tab.active { color: #ffd3cd; }
 .raid-mistakes p { margin: 4px 0 0; color: #ddd3e5; }
 .raid-mistakes summary { cursor: pointer; color: #d7dfff; margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .raid-loss-buddy .guardian-tears { animation: none; } }
+
+/* 플레이 일시정지와 재시작 확인 */
+body { --dialog-accent: #c5e2ee; --dialog-edge: #6a9ab2; --dialog-ink: #294a5b; }
+body.theme-sunset { --dialog-accent: #ffcdb2; --dialog-edge: #bd785c; --dialog-ink: #633c2c; }
+body.theme-blossom { --dialog-accent: #f8d2df; --dialog-edge: #bc7b93; --dialog-ink: #623448; }
+body.theme-mint { --dialog-accent: #c3ebda; --dialog-edge: #6c9e86; --dialog-ink: #315849; }
+body.theme-cyber { --dialog-accent: #9fd3ff; --dialog-edge: #3b7fc4; --dialog-ink: #23486c; }
+.pause-dialog {
+  width: min(360px, calc(100% - 28px));
+  max-height: calc(100% - 28px);
+  overflow: auto;
+  margin: auto;
+  background: var(--paper);
+  border-color: var(--line);
+}
+.pause-dialog::backdrop { background: rgba(14, 19, 31, .72); }
+.pause-dialog .btn-row { display: grid; }
+.pause-dialog .restart-btn { min-height: 42px; }
+.pause-check .pause-continue, .restart-check .restart-accept, .restart-check .btn.outline {
+  color: var(--dialog-ink); background: var(--dialog-accent);
+  border-color: var(--dialog-edge); box-shadow: 0 4px 0 var(--dialog-edge);
+}
+.pause-check .restart-btn { color: var(--dialog-ink); }
+.raid-mode .screen:has(.pause-raid) > .head { visibility: hidden; }
+.pause-raid, .restart-raid {
+  color: #ede9f2; background: #282c3b; border-color: #696e81; box-shadow: 0 5px 0 #141824;
+}
+.pause-raid h2, .restart-raid h2 { color: #f5eef3; }
+.pause-raid p, .restart-raid p { color: #d5d1e1; }
+.pause-raid .pause-continue { color: #ecf5f9; background: #476273; border-color: #7395a7; box-shadow: 0 4px 0 #293b4c; }
+.pause-raid .restart-btn, .restart-raid .restart-accept {
+  color: #252a37; background: #c3c6cf; border-color: #888e9e; box-shadow: 0 4px 0 #535969;
+}
+.raid-loss .raid-loss-retry {
+  color: #41252e; background: #ffd4cc; border-color: #c79094; box-shadow: 0 4px 0 #985d6d;
+}
+.note-views { margin-top: 10px; }
+.note-favorite { color: var(--ink); background: var(--paper); font-size: 19px; min-width: 38px; flex-shrink: 0; }
+.note-favorite[aria-pressed="true"] { background: #ffedb1; color: #6b4b0b; }

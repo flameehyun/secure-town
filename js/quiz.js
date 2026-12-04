@@ -31,7 +31,7 @@
       var useEn = L === 'en' && en;
       return {
         id: b.id, bank: true, lang: useEn ? 'en' : 'ko', cert: b.cert || null, optional: !!b.optional,
-        scenario: !!b.scenario, distractors: b.distractors || null, code: b.code || '', codeLang: b.codeLang || '',
+        favorite: !!p.favorite, scenario: !!b.scenario, distractors: b.distractors || null, code: b.code || '', codeLang: b.codeLang || '',
         explain: (useEn && en.explain) || b.explain || '',
         term: useEn ? en.term : b.term,
         desc: useEn ? en.desc : b.desc,
@@ -41,7 +41,7 @@
       };
     });
     var mine = Store.loadCards().map(function (c) {
-      return { id: c.id, bank: false, lang: 'ko', term: c.term, desc: c.desc, alias: [], subject: c.subject, certTag: c.certTag,
+      return { id: c.id, bank: false, favorite: !!(prog[c.id] && prog[c.id].favorite), lang: 'ko', term: c.term, desc: c.desc, alias: [], subject: c.subject, certTag: c.certTag,
         stars: c.stars || 0, vulnerable: !!c.vulnerable, wrong: c.wrong || 0, lastWrong: c.lastWrong || null, createdAt: c.createdAt };
     });
     return bank.concat(mine);
@@ -107,7 +107,8 @@
     var all = allQuestions();
     var pool = all.filter(function (q) {
       var inRange = opts.subject ? q.subject === opts.subject : (opts.subjects && opts.subjects.length ? opts.subjects.indexOf(q.subject) >= 0 : true);
-      return inRange && (!opts.onlyWrong || q.vulnerable);
+      return inRange && (!opts.onlyWrong || q.vulnerable) &&
+        (opts.review !== 'repeated' || q.wrong >= 2) && (opts.review !== 'favorites' || q.favorite);
     });
     return pick(pool, opts.size || ROUND).map(function (c) { return makeQuestion(c, all); });
   }
@@ -140,7 +141,7 @@
   function save(card) {
     if (card.bank) {
       var prog = Store.loadProgress();
-      prog[card.id] = { stars: card.stars, vulnerable: card.vulnerable, wrong: card.wrong, lastWrong: card.lastWrong };
+      prog[card.id] = Object.assign({}, prog[card.id], { stars: card.stars, vulnerable: card.vulnerable, wrong: card.wrong, lastWrong: card.lastWrong });
       Store.saveProgress(prog);
       return;
     }
@@ -152,7 +153,17 @@
     Store.updateCard(cards.filter(function (c) { return c.id === card.id; })[0] || card);
   }
 
+  function toggleFavorite(id) {
+    var progress = Store.loadProgress();
+    var record = progress[id] || {};
+    record.favorite = !record.favorite;
+    progress[id] = record;
+    Store.saveProgress(progress);
+    return record.favorite;
+  }
+
   window.Quiz = {
+    toggleFavorite: toggleFavorite,
     ROUND: ROUND,
     allQuestions: allQuestions,
     lang: lang,

@@ -12,6 +12,7 @@
     onboardChar: 'guard',
     onboardName: '',
     editing: false,      // 첫 설정 화면을 '이름·지킴이 바꾸기'로 쓰는 중
+    noteView: 'wrong',
     noteSubject: null,   // 오답 노트 분야 필터 (null = 전체)
     manageSubjects: false,
     session: null,       // 진행 중인 점검
@@ -93,6 +94,8 @@
     }[state.tab];
     screen.appendChild(view());
     renderWorld();
+    var pauseDialog = screen.querySelector('.pause-dialog');
+    if (pauseDialog) { pauseDialog.showModal(); return; }
     var first = screen.querySelector('[data-autofocus]');
     if (first) {
       first.focus({ preventScroll: true });
@@ -1242,6 +1245,10 @@
     var wrong = all.filter(function (q) { return q.vulnerable && inFilter(q); })
       .sort(function (a, b) { return (b.lastWrong || '').localeCompare(a.lastWrong || '') || b.wrong - a.wrong; });
     var fixed = all.filter(function (q) { return !q.vulnerable && q.wrong > 0 && inFilter(q); });
+    var repeated = all.filter(function (q) { return q.wrong >= 2 && inFilter(q); })
+      .sort(function (a, b) { return b.wrong - a.wrong || (b.lastWrong || '').localeCompare(a.lastWrong || ''); });
+    var favorites = all.filter(function (q) { return q.favorite && inFilter(q); });
+    var group = state.noteView === 'repeated' ? repeated : state.noteView === 'favorites' ? favorites : wrong;
 
     var frag = document.createDocumentFragment();
     frag.appendChild(header('고칠 문제 ' + all.filter(function (q) { return q.vulnerable; }).length + '개', '오답 노트'));
@@ -1260,15 +1267,24 @@
     frag.appendChild(chips);
     if (state.manageSubjects) frag.appendChild(subjectManager(list, all));
 
+    frag.appendChild(h('div', { class: 'chips note-views', role: 'group', 'aria-label': '오답 노트 보기' },
+      [['wrong', '틀린 문제', wrong.length], ['repeated', '자주 틀린 문제', repeated.length], ['favorites', '즐겨찾기', favorites.length]].map(function (view) {
+        return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.noteView === view[0]),
+          onclick: function () { state.noteView = view[0]; render(); } }, view[1] + ' ' + view[2]);
+      })));
+    var hint = state.noteView === 'repeated' ? '누적 2회 이상 틀린 문제예요. 패치해도 복습할 수 있어요.'
+      : state.noteView === 'favorites' ? '별표를 누른 문제가 여기에 모여요.'
+      : '다시 맞히면 패치 완료 · 방패 +' + (SCORE.correct + SCORE.patchBonus);
     frag.appendChild(h('section', { class: 'card row', style: { gap: '12px' } },
-      h('div', null, h('strong', null, wrong.length ? '틀린 문제 ' + wrong.length + '개' : '고칠 문제가 없어요'),
-        h('div', { class: 'muted' }, wrong.length ? '다시 맞히면 패치 완료 · 방패 +' + (SCORE.correct + SCORE.patchBonus) : '점검에서 틀린 문제가 여기 쌓여요')),
-      h('button', { class: 'btn', type: 'button', style: { width: 'auto', flexShrink: 0 }, disabled: !wrong.length, 'data-autofocus': true,
-        onclick: function () { startCheck({ onlyWrong: true, subject: state.noteSubject }); } }, '다시 풀기')));
+      h('div', null, h('strong', null, group.length + '문제'), h('div', { class: 'muted' }, hint)),
+      h('button', { class: 'btn', type: 'button', style: { width: 'auto', flexShrink: 0 }, disabled: !group.length,
+        onclick: function () {
+          startCheck({ onlyWrong: state.noteView === 'wrong', subject: state.noteSubject, review: state.noteView });
+        } }, '다시 풀기')));
 
-    if (!wrong.length && !fixed.length) frag.appendChild(h('p', { class: 'empty' }, '아직 틀린 문제가 없어요. 점검을 해 보세요!'));
-    wrong.forEach(function (q) { frag.appendChild(wrongItem(q)); });
-    if (fixed.length) {
+    if (!group.length && (state.noteView !== 'wrong' || !fixed.length)) frag.appendChild(h('p', { class: 'empty' }, '이 목록에 아직 문제가 없어요.'));
+    group.forEach(function (q) { frag.appendChild(wrongItem(q)); });
+    if (state.noteView === 'wrong' && fixed.length) {
       frag.appendChild(h('details', { class: 'fixed-list' },
         h('summary', null, '패치 완료한 문제 ' + fixed.length + '개'),
         fixed.map(function (q) { return wrongItem(q); })));
@@ -1291,7 +1307,18 @@
     if (!q.bank) tags.appendChild(h('span', { class: 'tag' }, '내 문제'));
     return h('article', { class: 'note-item' + (q.vulnerable ? '' : ' fixed') },
       h('div', { class: 'body' },
-        h('div', { class: 'row' }, h('strong', null, q.term), starsEl(q.stars)),
+        h('div', { class: 'row' }, h('strong', null, q.term), starsEl(q.stars),
+          h('button', { class: 'mini note-favorite', type: 'button', 'aria-label': q.term + ' 즐겨찾기',
+            'aria-pressed': String(q.favorite), 'data-favorite-id': q.id, onclick: function () {
+              var saved = Quiz.toggleFavorite(q.id);
+              render();
+              var focus = Array.from(screen.querySelectorAll('.note-favorite')).find(function (button) {
+                return button.dataset.favoriteId === q.id && button.getClientRects().length;
+              });
+              if (focus) focus.focus();
+              else screen.querySelector('.note-views [aria-pressed="true"]').focus();
+              UI.toast(saved ? '즐겨찾기에 추가했어요' : '즐겨찾기에서 뺐어요');
+            } }, q.favorite ? '★' : '☆')),
         h('div', null, q.desc),
         questionCode(q),
         q.explain ? h('p', { class: 'muted' }, q.explain) : null,
@@ -1390,7 +1417,7 @@
   function startCheck(opts) {
     opts = opts || {};
     // 분야 하나를 콕 집거나 오답만 푸는 게 아니면, 고른 출제 범위를 따른다
-    if (!opts.subject && !opts.onlyWrong && !opts.subjects) {
+    if (!opts.subject && !opts.onlyWrong && !opts.subjects && !opts.review) {
       var range = quizRange();
       if (range.length) opts = Object.assign({}, opts, { subjects: range });
     }
@@ -1418,9 +1445,9 @@
     var q = s.questions[s.index];
     var total = s.questions.length;
     var pill = h('span', { class: 'pill timer-pill' }, art('timer'), h('span', null, s.bonusSeconds + '초 보너스'));
-    var label = s.opts.onlyWrong ? '오답 다시 풀기' : s.opts.subject ? s.opts.subject + ' 점검' : s.opts.subjects ? '고른 분야 ' + s.opts.subjects.length + '개 점검' : '마을 점검';
+    var label = s.opts.review === 'favorites' ? '즐겨찾기 복습' : s.opts.review === 'repeated' ? '자주 틀린 문제 복습' : s.opts.onlyWrong ? '오답 다시 풀기' : s.opts.subject ? s.opts.subject + ' 점검' : s.opts.subjects ? '고른 분야 ' + s.opts.subjects.length + '개 점검' : '마을 점검';
     frag.appendChild(header(label + ' 중', '점검 ' + (s.index + 1) + ' / ' + total, pill));
-    if (s.pausedAt) { frag.appendChild(pausedCard(restartCheckButton())); return frag; }
+    if (s.pausedAt) { frag.appendChild(pausedDialog(restartCheckButton(), 'check')); return frag; }
     frag.appendChild(h('div', { class: 'bar', style: { marginTop: '-6px', marginBottom: '6px' } },
       h('span', { style: { width: ((s.index + (s.answered ? 1 : 0)) / total * 100) + '%' } })));
     // 지금 상태: 맞힌 수와 통과 기준, 조작 방법
@@ -1774,7 +1801,9 @@
   /* ---------- 상점 구매 팝업: ① 살까요? → ② 구매 완료 (코인이 줄고 아이템이 톡) ---------- */
   var SHOP_ART = { shield: 'shieldBig', time: 'timer' };
   function confirmGameRestart(title, message, label, action) {
-    var dialog = h('dialog', { class: 'modal-card restart-dialog', 'aria-labelledby': 'restart-dialog-title', 'aria-describedby': 'restart-dialog-message' },
+    var paused = screen.querySelector('.pause-dialog[open]');
+    if (paused) paused.close();
+    var dialog = h('dialog', { class: 'modal-card restart-dialog restart-' + state.tab, 'aria-labelledby': 'restart-dialog-title', 'aria-describedby': 'restart-dialog-message' },
       h('span', { class: 'restart-dialog-icon', 'aria-hidden': 'true' }, '↺'),
       h('h2', { id: 'restart-dialog-title' }, title),
       h('p', { id: 'restart-dialog-message' }, message),
@@ -1784,7 +1813,10 @@
           dialog.close();
           action();
         } }, label)));
-    dialog.addEventListener('close', function () { dialog.remove(); });
+    dialog.addEventListener('close', function () {
+      dialog.remove();
+      if (paused && paused.isConnected) paused.showModal();
+    });
     document.body.appendChild(dialog);
     dialog.showModal();
   }
@@ -1962,7 +1994,7 @@
       h('div', null, h('b', null, '새 취약점 ' + vulns.length + '개 · 오답 노트에 담았어요'), h('span', null, vulns.map(function (e) { return e.term; }).join(', ')))));
     if (!list.childNodes.length) list.appendChild(h('li', null, h('span', { class: 'muted' }, '벽돌이 쌓였어요. 조금만 더 모으면 레벨업!')));
     frag.appendChild(h('section', { class: 'card' }, h('h2', { class: 'card-title' }, '마을 변화'), list));
-    frag.appendChild(h('button', { class: 'btn lemon', type: 'button', 'data-autofocus': true, onclick: function () { startCheck(r.opts.onlyWrong ? { onlyWrong: true } : r.opts); } }, (r.pass ? '다시 시작 · 한 판 더' : '다시 시작 · 재도전') + ' (Enter)'));
+    frag.appendChild(h('button', { class: 'btn lemon', type: 'button', 'data-autofocus': true, onclick: function () { startCheck(r.opts); } }, (r.pass ? '다시 시작 · 한 판 더' : '다시 시작 · 재도전') + ' (Enter)'));
     frag.appendChild(h('div', { class: 'btn-row' },
       h('button', { class: 'btn outline on-dark-outline', type: 'button', onclick: function () { go('note'); } }, '오답 노트'),
       h('button', { class: 'btn', type: 'button', onclick: function () { go('town'); } }, '마을로 가기')));
@@ -2097,7 +2129,7 @@
     if (r.pausedAt) {   // 멈춘 시점의 남은 시간을 그대로 보여 준다
       var leftP = Math.max(0, Math.ceil((r.deadline - r.pausedAt) / 1000));
       clock.textContent = String(Math.floor(leftP / 60)).padStart(2, '0') + ':' + String(leftP % 60).padStart(2, '0');
-      frag.appendChild(pausedCard(r.practice ? restartPracticeButton() : null));
+      frag.appendChild(pausedDialog(r.practice ? restartPracticeButton() : null, 'raid'));
       return frag;
     }
     frag.appendChild(h('div', { class: 'row raid-meta' }, h('b', null, '방어벽 내구도'), h('span', null, wall + '%' + (r.shield ? ' · 🛡️ 방패 1' : ''))));
@@ -2224,7 +2256,11 @@
             h('div', { class: 'raid-loss-wall' }, art('wall'), art('crack')),
             art('hackers', 'raid-loss-intruders'), UI.character(buddy.key, 'crying', 'raid-loss-buddy')),
       h('h1', null, r.win ? '방어 성공!' : '방어 실패'),
-      h('p', null, (r.win ? josa(r.gang, '을', '를') + ' 막아 냈어요' : r.gang + '에게 뚫렸어요' + (r.timedOut ? ' · 시간 초과' : '')) + (r.practice ? ' · 연습이라 마을은 그대로예요' : ''))));
+      r.win
+        ? h('p', null, josa(r.gang, '을', '를') + ' 막아 냈어요' + (r.practice ? ' · 연습이라 마을은 그대로예요' : ''))
+        : h('p', null, r.gang + '에게 방어벽이 뚫렸어요.',
+            r.timedOut ? [h('br'), '시간이 다 됐어요.'] : null,
+            r.practice ? [h('br'), '연습 결과는 마을에 영향을 주지 않아요.'] : null)));
     frag.appendChild(h('div', { class: 'stats rewards' },
       h('div', { class: 'stat' }, h('b', null, r.blocked + '/' + r.total), h('span', null, '막아낸 공격')),
       h('div', { class: 'stat' }, h('b', null, String(r.need)), h('span', null, '성공 기준')),
@@ -2234,7 +2270,7 @@
         h('ul', { class: 'todo' }, r.rewards.map(function (t) { return h('li', null, h('span', { class: 'dot ' + (r.win ? 'good' : 'warn') }), t); }))));
     }
     if (r.practice || !r.win) {
-      frag.appendChild(h('button', { class: 'btn lemon', type: 'button', 'data-autofocus': true, onclick: function () { startRaid(true); } },
+      frag.appendChild(h('button', { class: 'btn ' + (r.win ? 'lemon' : 'raid-loss-retry'), type: 'button', 'data-autofocus': true, onclick: function () { startRaid(true); } },
         r.practice ? '연습 한 번 더 (Enter)' : '연습 습격 해 보기 (Enter)'));
     }
     if (!r.win) {
@@ -2280,11 +2316,14 @@
   function pauseButton() {
     return h('button', { class: 'pause-btn', type: 'button', 'aria-label': '일시정지 (P)', onclick: pause }, '⏸ 일시정지');
   }
-  function pausedCard(restart) {
-    return h('section', { class: 'card paused-card', role: 'status' },
-      h('h2', { class: 'card-title' }, '일시정지 중'),
-      h('p', { class: 'muted' }, '시간이 멈춰 있어요. 계속하면 멈춘 시점부터 이어져요.'),
-      h('button', { class: 'btn', type: 'button', 'data-autofocus': true, onclick: resume }, '계속하기 (Enter / P)'), restart);
+  function pausedDialog(restart, mode) {
+    var dialog = h('dialog', { class: 'modal-card pause-dialog pause-' + mode, 'aria-labelledby': 'pause-title', 'aria-describedby': 'pause-message' },
+      h('h2', { id: 'pause-title' }, '일시정지 중'),
+      h('p', { id: 'pause-message' }, '시간이 멈춰 있어요. 계속하면 멈춘 시점부터 이어져요.'),
+      h('div', { class: 'btn-row' },
+        h('button', { class: 'btn pause-continue', type: 'button', autofocus: true, onclick: resume }, '계속하기 (Enter / P)'), restart));
+    dialog.addEventListener('cancel', function (event) { event.preventDefault(); resume(); });
+    return dialog;
   }
   window.addEventListener('blur', pause);
   document.addEventListener('visibilitychange', function () {
