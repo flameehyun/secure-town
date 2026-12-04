@@ -132,3 +132,24 @@ body:is(.theme-sky, .theme-sunset, .theme-blossom, .theme-mint):not(.raid-mode):
   border-color: var(--line-deep);
   box-shadow: 0 4px 0 var(--line-deep);
 }
+
+/* Reading cues for the rules and raid lobby. */
+.w-tier.w-tier-divider::before { display: none; }
+.illustrated-heading { display: flex; align-items: center; gap: .45rem; }
+.heading-icon {
+  display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 1.9rem; height: 1.9rem; border-radius: .6rem;
+  background: var(--mint, #edf5e6); font-size: 1rem; line-height: 1;
+}
+.heading-icon svg, .heading-icon img { width: 1.2rem; height: 1.2rem; }
+.rule-highlight {
+  background: linear-gradient(transparent 43%, #ffde76 43%, #ffde76 94%, transparent 94%);
+  color: #392d1d; font-weight: 750; padding-inline: .13em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.shop-item-info { display: flex; align-items: center; gap: .55rem; min-width: 0; }
+.shop-item-copy { display: grid; gap: .16rem; min-width: 0; }
+.security-tip .row { flex-wrap: wrap; gap: .35rem; }
+.security-tip-copy { margin-top: .55rem; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.security-tip-copy p { margin: .23rem 0 .48rem; }
+.security-tip a { font-size: .86em; color: inherit; text-underline-offset: .18em; }

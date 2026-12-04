@@ -504,12 +504,12 @@
       var row = h('div', { class: 'w-buildings', role: 'group', 'aria-label': '내 마을 건물 · 누르면 그 분야 점검' });
       var subjects = Town.subjects();
       var built = subjects.slice(0, stage.slots);
-      // 단계별 구분선: 그 단계에서 열린 자리 앞에 '🌾 시골 마을'·'🏘️ 읍내'… 선을 둔다
+      // 단계별 구분선: 시골 마을 줄은 점선만, 이후 단계는 이름과 아이콘을 표시한다
       var tierAt = function (i) { var prev = 0; for (var k = 0; k < Town.STAGES.length; k++) { var st = Town.STAGES[k]; if (st.slots > prev && i === prev) return st; prev = st.slots; } return null; };
       var tierLine = function (st) {
-        if (isHome && st.step === 1) return h('div', { class: 'w-tier w-tier-divider', 'aria-hidden': 'true' });
+        if (st.step === 1) return h('div', { class: 'w-tier w-tier-divider', 'aria-hidden': 'true' });
         return h('div', { class: 'w-tier' + (st.step > stage.step ? ' next' : ''), 'aria-hidden': 'true' },
-          stageIcon(st.step, 'w-tier-ic'), st.step === 1 ? null : h('span', null, st.name));
+          stageIcon(st.step, 'w-tier-ic'), h('span', null, st.name));
       };
       built.forEach(function (s, idx) {
         var tier = tierAt(idx);
@@ -797,7 +797,7 @@
     ];
     frag.appendChild(fold('마을 규칙', null, h('ul', { class: 'rules' }, rules.map(function (item) {
       return h('li', null, h('span', { class: 'ic', style: { background: item[0] }, 'aria-hidden': 'true' }, item[1]),
-        h('span', null, h('b', null, item[2]), aboutLines(item.slice(3))));
+        h('span', null, h('b', null, h('mark', { class: 'rule-highlight' }, item[2])), aboutLines(item.slice(3))));
     }))));
 
     // 불(연속 공부일)과 방패(보안 점수)가 오르내리는 방법
@@ -1578,10 +1578,12 @@
           onclick: function () { var next = settings(); next.quizLang = o[0]; Store.saveSettings(next); render(); } }, o[1]);
       })));
     frag.appendChild(h('section', { class: 'check-hero check-lobby-card' },
-      h('div', { class: 'check-lobby-heading' }, h('h2', null, '한 판의 규칙'),
+      h('div', { class: 'check-lobby-heading' }, h('h2', { class: 'illustrated-heading' }, h('span', { class: 'heading-icon', 'aria-hidden': 'true' }, '📋'), '한 판의 규칙'),
         h('span', { class: 'check-lobby-count' }, '한 판 ' + Quiz.ROUND + '문제')),
       h('ul', { class: 'rule-list check-lobby-rules' }, ruleRows.map(function (row) {
-        return h('li', null, h('b', null, row[0]), h('span', null, row[1]));
+        return h('li', null, h('b', null, row[0]), h('span', null,
+          row[0] === '통과 기준' ? h('mark', { class: 'rule-highlight' }, row[1]) :
+          row[0] === '조작' ? [h('mark', { class: 'rule-highlight' }, '숫자키 1~4'), ' 또는 클릭으로 답해요. ', h('mark', { class: 'rule-highlight' }, 'Enter'), '로 다음 문제로 넘어가요.'] : row[1]));
       })),
       language,
       h('div', { class: 'btn-row check-lobby-actions' },
@@ -2147,11 +2149,12 @@
 
     // 상점 + 쓸 아이템 고르기
     var shop = h('section', { class: 'raid-shop' },
-      h('div', { class: 'row' }, h('b', null, '습격 상점'), h('span', { class: 'coin' }, '코인 ' + town.coins)));
+      h('div', { class: 'row' }, h('b', { class: 'illustrated-heading' }, h('span', { class: 'heading-icon', 'aria-hidden': 'true' }, '🛍️'), '습격 상점'), h('span', { class: 'coin' }, '코인 ' + town.coins)));
     SHOP.forEach(function (item) {
       var have = town.items[item.key] || 0;
       shop.appendChild(h('div', { class: 'shop-row' },
-        h('span', null, h('b', null, item.name + ' · ' + item.price + '코인'), h('span', null, item.desc + ' · 보유 ' + have + '개')),
+        h('div', { class: 'shop-item-info' }, h('span', { class: 'heading-icon', 'aria-hidden': 'true' }, art(item.key === 'shield' ? 'raidShield' : 'timer')),
+          h('span', { class: 'shop-item-copy' }, h('b', null, item.name + ' · ' + item.price + '코인'), h('span', null, item.desc + ' · 보유 ' + have + '개'))),
         have ? h('label', { class: 'use' }, h('input', { type: 'checkbox', checked: !!state.raidUse[item.key], onchange: function (e) { state.raidUse[item.key] = e.target.checked; } }), '이번에 쓰기') : null,
         h('button', { class: 'mini', type: 'button', disabled: town.coins < item.price, onclick: function () { openShopModal(item); } }, '구매')));
     });
@@ -2167,6 +2170,27 @@
           tipText.textContent = RAID_TIPS[(i + 1) % RAID_TIPS.length];
         } }, '다른 팁 ↻')),
       tipText));
+    var securityTips = [
+      ['로그인 기록 확인하기', '테스트 계정으로 로그인 성공과 실패를 한 번씩 만들어 보세요. 로그에 시각, 계정 식별자, 성공·실패가 남는지, 비밀번호나 토큰 원문이 찍히지 않는지 확인해요.', 'https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html'],
+      ['필요한 권한만 주기', '실습 서비스에서 읽기 전용 계정으로 조회는 되는지, 설정 변경은 거부되는지 확인해 보세요. 역할별로 허용할 작업을 표에 적어 두면 다음 점검에도 쓸 수 있어요.', 'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html'],
+      ['백업을 실제로 복구해 보기', '테스트 백업을 별도 환경에 복구한 뒤 서비스가 실행되고 데이터가 열리는지 확인해 보세요. 복구에 걸린 시간과 빠진 파일을 기록해요.', 'https://www.cisa.gov/stopransomware/ransomware-guide']
+    ];
+    var securityIndex = 0;
+    var securityHeading = h('strong', null, securityTips[0][0]);
+    var securityBody = h('p', null, securityTips[0][1]);
+    var securitySource = h('a', { href: securityTips[0][2], target: '_blank', rel: 'noopener noreferrer' }, '참고 자료 ↗');
+    frag.appendChild(h('section', { class: 'raid-tip security-tip', 'aria-label': '실무 보안 팁' },
+      h('div', { class: 'row' },
+        h('b', { class: 'illustrated-heading' }, h('span', { class: 'heading-icon', 'aria-hidden': 'true' }, '🔍'), '실무 보안 팁'),
+        h('button', { class: 'tip-next', type: 'button', onclick: function () {
+          securityIndex = (securityIndex + 1) % securityTips.length;
+          var tip = securityTips[securityIndex];
+          securityHeading.textContent = tip[0];
+          securityBody.textContent = tip[1];
+          securitySource.href = tip[2];
+        } }, '다른 보안 팁 ↻')),
+      h('div', { class: 'security-tip-copy', 'aria-live': 'polite', 'aria-atomic': 'true' }, securityHeading, securityBody),
+      securitySource));
     return frag;
   }
 
