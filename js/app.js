@@ -744,7 +744,7 @@
         rule('#E07B39', '🔥', '콤보와 매일 가속', '한 판 안에서 3연속 정답이면 코인 +2, 5연속이면 +5, 전부 맞히면 방패 +' + PERFECT_SHIELD + '. 매일 이어서 풀면 연속 3일부터 정답 벽돌이 2장, 7일부터 3장이 돼서 마을이 더 빨리 자라요.'),
         rule('#D9A93A', '●', '코인과 상점', '정답이면 2코인, 빨리 맞히면 5코인이에요. 코인으로 습격 아이템(방어 방패·시간 연장)을 살 수 있어요.'),
         rule('#F2994A', '☠', '해커 습격', '제한 시간 안에 직접 입력 문제(최대 10개)를 절반 이상 맞히면 방어 성공! 해커는 내가 틀렸던 문제와 어려운 문제를 노려요. 실패하면 금 간 건물 1곳이 점거되고, 그 분야 점검에서 한 문제를 맞히면 되찾아요.'),
-        rule('#3D7A2C', '⌨', '키보드로 하기', '보기는 숫자키 1~4, 다음 문제는 Enter나 버튼, 직접 입력은 입력 후 Enter. 버튼 사이는 Tab으로 이동해요.'))));
+        rule('#3D7A2C', '⌨', '키보드로 하기', '점검은 숫자키 1~4로 답을 고르고 Enter나 버튼으로 넘어가요. 습격은 답을 직접 입력한 뒤 Enter를 눌러요. 버튼 사이는 Tab으로 이동해요.'))));
 
     // 불(연속 공부일)과 방패(보안 점수)가 오르내리는 방법
     var row = function (what, value, good) {
@@ -1428,7 +1428,7 @@
     frag.appendChild(h('div', { class: 'row play-status' },
       h('span', null, '맞힌 문제 ', h('b', null, String(s.correct)), ' · 통과 기준 ' + need + '개',
         (s.combo || 0) >= 2 ? h('span', { class: 'combo' }, ' 🔥 ' + s.combo + '콤보') : null),
-      h('span', null, q.type === 'input' ? '입력 후 Enter' : '숫자키 1~4로 답 · Enter나 버튼으로 다음')));
+      h('span', null, '숫자키 1~4로 답 · Enter나 버튼으로 다음')));
 
     frag.appendChild(h('section', { class: 'card' },
       h('div', { class: 'qtags' }, h('span', { class: 'tag' }, q.card.subject), q.card.cert ? h('span', { class: 'tag cert' }, q.card.cert) : null, h('span', { class: 'tag' }, q.label)),
@@ -1437,26 +1437,18 @@
         : (q.type === 'term' ? '"' + q.prompt + '"의 뜻은?' : q.prompt + (q.type === 'meaning' ? ' 이것은?' : ''))),
       questionCode(q.card)));
 
-    if (q.type === 'input') {
-      var input = h('input', { class: 'input', id: 'answer', autocomplete: 'off', placeholder: q.card.scenario ? '정답을 입력하고 Enter' : '용어를 입력하고 Enter', disabled: !!s.answered, 'data-autofocus': !s.answered });
-      if (s.answered) input.value = s.answered.given;
-      frag.appendChild(h('form', { class: 'options', onsubmit: function (e) { e.preventDefault(); if (!s.answered) answer(input.value); } },
-        h('label', { class: 'field', for: 'answer', style: { marginBottom: 0 } }, h('span', { class: 'answer-label' }, '정답 입력'), input),
-        s.answered ? null : h('button', { class: 'btn lemon', type: 'submit' }, '확인 (Enter)')));
-    } else {
-      var opts = h('div', { class: 'options' + (q.type === 'meaning' ? ' short' : ''), role: 'group', 'aria-label': '보기 (숫자키 1~4)' });
-      q.options.forEach(function (o, i) {
-        var cls = 'option';
-        if (s.answered) {
-          if (o.id === q.answerId) cls += ' correct';
-          else if (o.id === s.answered.given) cls += ' wrong';
-        }
-        opts.appendChild(h('button', { class: cls, type: 'button', disabled: !!s.answered, 'data-key': String(i + 1), onclick: function () { answer(o.id); } },
-          h('span', null, h('kbd', null, String(i + 1)), ' ', o.text),
-          s.answered && o.id === q.answerId ? h('span', { 'aria-label': '정답' }, '✓') : null));
-      });
-      frag.appendChild(opts);
-    }
+    var opts = h('div', { class: 'options' + (q.type === 'meaning' ? ' short' : ''), role: 'group', 'aria-label': '보기 (숫자키 1~4)' });
+    q.options.forEach(function (o, i) {
+      var cls = 'option';
+      if (s.answered) {
+        if (o.id === q.answerId) cls += ' correct';
+        else if (o.id === s.answered.given) cls += ' wrong';
+      }
+      opts.appendChild(h('button', { class: cls, type: 'button', disabled: !!s.answered, 'data-key': String(i + 1), onclick: function () { answer(o.id); } },
+        h('span', null, h('kbd', null, String(i + 1)), ' ', o.text),
+        s.answered && o.id === q.answerId ? h('span', { 'aria-label': '정답' }, '✓') : null));
+    });
+    frag.appendChild(opts);
 
     if (s.answered) {
       var a = s.answered;
@@ -2149,7 +2141,7 @@
     // 습격이 이미 끝났거나, 답을 처리하는 중이거나, 멈춘 상태면 무시한다 (늦게 도착한 입력이 두 번 반영되지 않게)
     if (!r || r.feedback || r.pausedAt || state.tab !== 'raid') return;
     var card = r.cards[r.index];
-    var ok = Quiz.isCorrect({ type: 'input', answer: card.term, alias: card.alias, exactOutput: !!card.code }, given);
+    var ok = Quiz.isCorrect({ type: 'input', answer: card.term, alias: card.alias, exactOutput: !!card.distractors && /^-?\d+$/.test(card.term) }, given);
     var byShield = false;
     Quiz.applyResult(card, ok);   // 습격에서 틀린 문제도 오답 노트에 쌓인다
     if (!ok && r.shield > 0) { r.shield--; byShield = true; }   // 방어 방패가 오답 1번을 막는다

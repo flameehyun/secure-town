@@ -31,7 +31,7 @@
       var useEn = L === 'en' && en;
       return {
         id: b.id, bank: true, lang: useEn ? 'en' : 'ko', cert: b.cert || null, optional: !!b.optional,
-        scenario: !!b.scenario, code: b.code || '', codeLang: b.codeLang || '',
+        scenario: !!b.scenario, distractors: b.distractors || null, code: b.code || '', codeLang: b.codeLang || '',
         explain: (useEn && en.explain) || b.explain || '',
         term: useEn ? en.term : b.term,
         desc: useEn ? en.desc : b.desc,
@@ -66,26 +66,33 @@
 
   function normalize(s) { return String(s).toLowerCase().replace(/[\s\-_·]+/g, ''); }
 
-  // 같은 분야의 다른 문제 3개를 오답 보기로 쓴다. 3개가 안 되면 직접 입력 문제.
+  // 작성한 오답 보기가 없으면 같은 분야를 우선 사용하고, 부족한 보기만 다른 분야에서 가져온다.
+  function otherCards(card, all) {
+    var terms = new Set([card.term].concat(card.alias || []).map(normalize));
+    var descriptions = new Set([card.desc]);
+    var eligible = all.filter(function (c) { return c.id !== card.id && !c.code && !c.distractors; });
+    var candidates = shuffle(eligible.filter(function (c) { return c.subject === card.subject; }))
+      .concat(shuffle(eligible.filter(function (c) { return c.subject !== card.subject; })));
+    return candidates.filter(function (c) {
+      var key = normalize(c.term);
+      if (terms.has(key) || descriptions.has(c.desc)) return false;
+      terms.add(key);
+      descriptions.add(c.desc);
+      return true;
+    }).slice(0, 3);
+  }
+
   function makeQuestion(card, all) {
     if (card.scenario) {
       var label = card.code ? card.codeLang : (card.lang === 'en' ? 'Scenario' : '상황형');
-      return { card: card, type: 'input', label: label, prompt: card.desc, answer: card.term,
-        alias: card.alias, exactOutput: !!card.code, lang: card.lang };
+      var distractors = card.distractors || otherCards(card, all).map(function (c) { return c.term; });
+      var choices = [{ id: card.id, text: card.term }].concat(distractors.map(function (value, i) {
+        return { id: card.id + '-distractor-' + i, text: value };
+      }));
+      return { card: card, type: 'scenario', label: label, prompt: card.desc, lang: card.lang,
+        options: shuffle(choices), answerId: card.id };
     }
-    var seen = Object.create(null);
-    seen[normalize(card.term)] = true;
-    var others = shuffle(all.filter(function (c) {
-      if (c.scenario || c.id === card.id || c.subject !== card.subject) return false;
-      var k = normalize(c.term);
-      if (seen[k]) return false;
-      seen[k] = true;
-      return true;
-    }));
-    if (others.length < 3) {
-      return { card: card, type: 'input', label: card.lang === 'en' ? 'Type the term' : '직접 입력', prompt: card.desc, answer: card.term, alias: card.alias, lang: card.lang };
-    }
-    var picks = [card].concat(others.slice(0, 3));
+    var picks = [card].concat(otherCards(card, all));
     if (Math.random() < 0.5) {
       return { card: card, type: 'meaning', label: card.lang === 'en' ? 'Pick the term' : '뜻 맞히기', prompt: card.desc, lang: card.lang,
         options: shuffle(picks.map(function (c) { return { id: c.id, text: c.term }; })), answerId: card.id };
