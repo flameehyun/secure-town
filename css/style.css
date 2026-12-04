@@ -2981,3 +2981,54 @@ body.theme-cyber { --dialog-accent: #9fd3ff; --dialog-edge: #3b7fc4; --dialog-in
 .note-views { margin-top: 10px; }
 .note-favorite { color: var(--ink); background: var(--paper); font-size: 19px; min-width: 38px; flex-shrink: 0; }
 .note-favorite[aria-pressed="true"] { background: #ffedb1; color: #6b4b0b; }
+
+/* 확인창 하나에서 일시정지와 시작 화면 복귀를 처리한다. */
+.pause-dialog .btn-row.without-restart { grid-template-columns: 1fr; }
+.pause-dialog .btn-row.has-restart { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); }
+.pause-dialog .btn-row .btn { white-space: normal; word-break: keep-all; }
+.pause-dialog #pause-message, .about p { word-break: keep-all; }
+
+.subject-grid { grid-auto-rows: 1fr; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.subject-grid .subject-btn { min-width: 0; margin: 0; }
+.subject-grid .add-subject { justify-content: flex-start; }
+.subject-grid .add-subject .plus-ic { width: min(36px, 100%); }
+.subject-manage-link { margin-top: 14px; }
+@media (max-width: 420px) {
+  .subject-grid .subject-btn { padding: 8px; gap: 6px; }
+  .subject-grid .subject-btn .art, .subject-grid .add-subject .plus-ic { width: 32px; }
+  .subject-grid .subject-text b { font-size: 14px; overflow-wrap: anywhere; }
+  .subject-grid .subject-text span { line-height: 1.35; }
+}
+
+@media (max-width: 999px) {
+  body { --mobile-sky: #e2eff5; --mobile-ground: #fff9ea; }
+  body.theme-sunset { --mobile-sky: #ffdfca; --mobile-ground: #fff6ec; }
+  body.theme-blossom { --mobile-sky: #f7dbe8; --mobile-ground: #fff6f4; }
+  body.theme-mint { --mobile-sky: #d9eee4; --mobile-ground: #f4fbf4; }
+  body.theme-cyber { --mobile-sky: #dcecff; --mobile-ground: #f2f8ff; }
+  body:not(.raid-mode):not(.raid-loss) { background: linear-gradient(180deg, var(--mobile-sky), var(--mobile-ground) 70%) fixed; }
+  body:not(.raid-mode):not(.raid-loss) .app { background: transparent; }
+  body:not(.raid-mode):not(.raid-loss)::after { opacity: 0; }
+  body.tod-night:not(.raid-mode):not(.raid-loss) :is(.screen > .title, .screen > .head .title, .town-title, .section-head h2, .eyebrow, .stage-more, .tagline, .title-sub, .save-note, .back-btn, .title-link, .grid-note, .play-status, .restart-btn) {
+    color: var(--ink); text-shadow: none;
+  }
+}
+
+.title-screen.hero-style.sign-preview { justify-content: flex-start; min-height: 0; padding-top: 0; }
+.sign-preview .title-top { margin: 0 2px 4px; }
+.title-sign-band { display: grid; place-items: center; padding: 0 14px 12px; }
+.sign-preview .hero-sign {
+  position: relative; left: auto; top: auto;
+  transform: rotate(-2deg); animation: none;
+}
+.sign-preview .title-hero { aspect-ratio: 1.85 !important; }
+.sign-preview .title-start-card { margin-top: clamp(28px, 3.5vh, 43px); }
+@media (min-width: 1000px) {
+  .app:has(.sign-preview) { height: auto; max-height: calc(100dvh - var(--hud-h) - 24px); }
+  .sign-preview .title-hero { aspect-ratio: 1.95 !important; }
+}
+@media (min-width: 1380px) and (min-height: 900px) {
+  .sign-preview .title-hero { aspect-ratio: 1.72 !important; }
+  .sign-preview .sign-board .logo { font-size: clamp(36px, 2.8vw, 48px); }
+  .sign-preview .title-start-card { padding-block: 34px 21px; }
+}

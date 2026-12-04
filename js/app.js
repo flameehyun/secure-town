@@ -628,12 +628,13 @@
     var town = Store.loadTown();
     var started = !!town.character;
     // 마을 입구 팻말: 그림이 화면 위쪽을 가득 채우고, 이름은 하늘에 매달린 나무 팻말에
-    var scene = h('div', { class: 'title-scene title-hero' }, art('scene', 'scene-bg'),
-      h('div', { class: 'hero-sign' },
+    var preview = new URLSearchParams(location.search).get('layout') === 'sign-up';
+    var sign = h('div', { class: 'hero-sign' },
         h('span', { class: 'sign-rope', 'aria-hidden': 'true' }, h('i'), h('i')),
         h('div', { class: 'sign-board' },
           h('p', { class: 'eyebrow' }, '보안·IT 공부 마을 키우기'),
-          h('h1', { class: 'logo' }, '시큐어 타운'))),
+          h('h1', { class: 'logo' }, '시큐어 타운')));
+    var scene = h('div', { class: 'title-scene title-hero' }, art('scene', 'scene-bg'), preview ? null : sign,
       h('div', { class: 'scene-chars' },
         UI.CHARACTERS.map(function (c) { return UI.character(c.key, 'happy', 'scene-char'); })));
 
@@ -659,9 +660,10 @@
             playButton));
 
     var frag = document.createDocumentFragment();
-    frag.appendChild(h('section', { class: 'title-screen hero-style' },
+    frag.appendChild(h('section', { class: 'title-screen hero-style' + (preview ? ' sign-preview' : '') },
       // 게임 설명 버튼: 그림과 겹치지 않게 그림 바깥 오른쪽 위
       h('div', { class: 'title-top' }, h('button', { class: 'help-btn title-help', type: 'button', onclick: openAbout }, h('span', { 'aria-hidden': 'true' }, '?'), '게임 설명')),
+      preview ? h('div', { class: 'title-sign-band' }, sign) : null,
       scene,
       card,
       started
@@ -718,9 +720,8 @@
 
     frag.appendChild(h('section', { class: 'card about' },
       h('h2', { class: 'about-head' }, h('span', { class: 'about-ic', 'aria-hidden': 'true' }, '💡'), '왜 만들었나요'),
-      h('p', null, '부트캠프에서 보안·IT를 배우며 매일 필기를 정리했지만, 정리한 노트를 다시 펴 보는 날은 거의 없었어요. 정리와 복습이 따로 놀면 복습은 자꾸 미뤄지더라고요.'),
-      h('p', null, '그래서 개념 문제를 풀수록 마을이 자라고, 틀린 문제는 오답 노트에 쌓여 다시 풀게 되는 게임을 만들었어요.'),
-      h('p', null, '보안 엔지니어를 꿈꾸는 만큼 마을을 지키는 일을 시스템을 지키는 일에 빗댔어요. 틀린 개념은 취약점, 다시 맞히는 복습은 패치예요.')));
+      h('p', null, '보안·IT 실습 노트를 정리해도 다시 펴 보기는 쉽지 않았어요.', h('br'), '그래서 개념을 자주 꺼내 풀 수 있는 게임을 만들었어요.'),
+      h('p', null, '문제를 맞히면 벽돌을 얻어 마을을 키워요.', h('br'), '틀린 문제는 오답 노트에 모이고, 다시 맞히면 마을의 취약점을 패치해요.')));
 
     // 첫 카드(왜 만들었나요)만 펼쳐 두고, 나머지는 제목을 눌러야 열린다
     var fold = function (title, cls) {
@@ -1447,7 +1448,7 @@
     var pill = h('span', { class: 'pill timer-pill' }, art('timer'), h('span', null, s.bonusSeconds + '초 보너스'));
     var label = s.opts.review === 'favorites' ? '즐겨찾기 복습' : s.opts.review === 'repeated' ? '자주 틀린 문제 복습' : s.opts.onlyWrong ? '오답 다시 풀기' : s.opts.subject ? s.opts.subject + ' 점검' : s.opts.subjects ? '고른 분야 ' + s.opts.subjects.length + '개 점검' : '마을 점검';
     frag.appendChild(header(label + ' 중', '점검 ' + (s.index + 1) + ' / ' + total, pill));
-    if (s.pausedAt) { frag.appendChild(pausedDialog(restartCheckButton(), 'check')); return frag; }
+    if (s.pausedAt) { frag.appendChild(pausedDialog('check', true)); return frag; }
     frag.appendChild(h('div', { class: 'bar', style: { marginTop: '-6px', marginBottom: '6px' } },
       h('span', { style: { width: ((s.index + (s.answered ? 1 : 0)) / total * 100) + '%' } })));
     // 지금 상태: 맞힌 수와 통과 기준, 조작 방법
@@ -1568,7 +1569,9 @@
 
     frag.appendChild(h('div', { class: 'section-head' }, h('h2', null, '분야별 점검')));
     var grid = h('div', { class: 'subject-grid' });
-    Town.subjects().forEach(function (sub) {
+    var checkSubjects = Town.subjects();
+    var openSubjectManager = function () { state.manageSubjects = true; go('note'); };
+    checkSubjects.forEach(function (sub) {
       var qs = all.filter(function (q) { return q.subject === sub.name; });
       var vuln = qs.filter(function (q) { return q.vulnerable; }).length;
       grid.appendChild(h('button', {
@@ -1581,10 +1584,15 @@
           h('b', null, sub.name),
           h('span', null, qs.length ? '문제 ' + qs.length + '개' + (vuln ? ' · 오답 ' + vuln : '') : '문제를 추가해 주세요'))));
     });
-    grid.appendChild(h('button', { class: 'subject-btn add-subject', type: 'button', onclick: function () { state.manageSubjects = true; go('note'); } },
-      h('span', { class: 'plus-ic', 'aria-hidden': 'true' }, '+'),
-      h('span', { class: 'subject-text' }, h('b', null, '분야 추가'), h('span', null, '내가 공부하는 분야를 더해요'))));
+    if (checkSubjects.length % 2) {
+      grid.appendChild(h('button', { class: 'subject-btn add-subject', type: 'button', onclick: openSubjectManager },
+        h('span', { class: 'plus-ic', 'aria-hidden': 'true' }, '+'),
+        h('span', { class: 'subject-text' }, h('b', null, '분야 추가'), h('span', null, '공부할 분야를', h('br'), '더해요'))));
+    }
     frag.appendChild(grid);
+    if (checkSubjects.length % 2 === 0) {
+      frag.appendChild(h('button', { class: 'btn outline subject-manage-link', type: 'button', onclick: openSubjectManager }, '+ 분야 추가'));
+    }
     return frag;
   }
 
@@ -2129,7 +2137,7 @@
     if (r.pausedAt) {   // 멈춘 시점의 남은 시간을 그대로 보여 준다
       var leftP = Math.max(0, Math.ceil((r.deadline - r.pausedAt) / 1000));
       clock.textContent = String(Math.floor(leftP / 60)).padStart(2, '0') + ':' + String(leftP % 60).padStart(2, '0');
-      frag.appendChild(pausedDialog(r.practice ? restartPracticeButton() : null, 'raid'));
+      frag.appendChild(pausedDialog('raid', r.practice));
       return frag;
     }
     frag.appendChild(h('div', { class: 'row raid-meta' }, h('b', null, '방어벽 내구도'), h('span', null, wall + '%' + (r.shield ? ' · 🛡️ 방패 1' : ''))));
@@ -2316,17 +2324,25 @@
   function pauseButton() {
     return h('button', { class: 'pause-btn', type: 'button', 'aria-label': '일시정지 (P)', onclick: pause }, '⏸ 일시정지');
   }
-  function pausedDialog(restart, mode) {
-    if (restart) {
-      restart.classList.add('btn', 'pause-restart');
-      restart.textContent = '처음부터 다시';
-    }
-    var dialog = h('dialog', { class: 'modal-card pause-dialog pause-' + mode, 'aria-labelledby': 'pause-title', 'aria-describedby': 'pause-message' },
-      h('h2', { id: 'pause-title' }, '일시정지 중'),
-      h('p', { id: 'pause-message' }, '시간이 멈춰 있어요. 계속하면 멈춘 시점부터 이어져요.'),
-      h('div', { class: 'btn-row' + (restart ? ' has-restart' : '') },
-        h('button', { class: 'btn pause-continue', type: 'button', autofocus: true, onclick: resume }, '계속하기'), restart),
-      h('p', { class: 'pause-keys muted' }, h('kbd', null, 'Enter'), ' 또는 ', h('kbd', null, 'P'), '로 계속하기'));
+  function pausedDialog(mode, canRestart) {
+    var raid = mode === 'raid';
+    var name = raid ? '습격' : '점검';
+    var title = canRestart ? (raid ? '연습 습격' : name) + ' 시작 화면으로 돌아갈까요?' : '일시정지 중';
+    var message = !canRestart ? '시간이 멈췄어요. 계속하면 이어서 방어할 수 있어요.'
+      : raid ? '진행 중인 연습이 끝나요. 시작 화면에서 다시 도전할 수 있어요.'
+        : '진행 중인 판이 끝나요. 이미 얻은 벽돌과 점수는 남아요.';
+    var dialog = h('dialog', { class: 'modal-card restart-dialog restart-' + mode + ' pause-dialog pause-' + mode,
+      'aria-labelledby': 'pause-title', 'aria-describedby': 'pause-message' },
+      h('span', { class: 'restart-dialog-icon', 'aria-hidden': 'true' }, canRestart ? '↺' : 'Ⅱ'),
+      h('h2', { id: 'pause-title' }, title),
+      h('p', { id: 'pause-message' }, message),
+      h('div', { class: 'btn-row' + (canRestart ? ' has-restart' : ' without-restart') },
+        h('button', { class: 'btn outline pause-continue', type: 'button', autofocus: true, onclick: resume }, canRestart ? '취소' : '계속하기'),
+        canRestart ? h('button', { class: 'btn restart-accept', type: 'button', onclick: function () {
+          if (raid) state.raid = null;
+          else state.session = null;
+          go(mode);
+        } }, name + ' 시작 화면으로') : null));
     dialog.addEventListener('cancel', function (event) { event.preventDefault(); resume(); });
     return dialog;
   }
@@ -2338,7 +2354,7 @@
   /* ---------- 키보드 ---------- */
   // 점검: 숫자키 1~4로 보기 고르기 (Enter는 포커스된 버튼·입력창이 처리한다)
   document.addEventListener('keydown', function (e) {
-    if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('.restart-dialog[open]')) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('.restart-dialog:not(.pause-dialog)[open]')) return;
     var tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
     var p = playing();
