@@ -538,7 +538,7 @@
         h('span', { class: 'w-guard' + (night ? ' armed' : '') + (re ? ' react-' + re.type : '') },
           re ? h('span', { class: 'bubble w-bubble react-line' }, re.text) : speechBubble(town, night, 'w-bubble'),
           UI.character(town.character, re ? re.mood : 'happy', 'w-char'),
-          state.tab === 'title' ? h('span', { class: 'w-guard-stage', role: 'img', 'aria-label': stage.name, title: stage.name },
+          state.tab === 'title' ? h('span', { class: stage.step === 1 ? 'w-guard-home' : 'w-guard-stage', role: 'img', 'aria-label': stage.name, title: stage.name },
             stage.step === 1 ? art('house') : stageIcon(stage.step, 'w-guard-stage-icon')) : null,
           re ? reactDeco(re.type) : null,
           night ? art('shieldSmall', 'w-held-shield') : null),
@@ -644,11 +644,12 @@
       card,
       started
         ? h('button', { class: 'title-link title-secondary', type: 'button', onclick: function () {
-            if (!window.confirm('처음부터 새로 시작할까요?\n지금 마을, 오답 노트, 내가 추가한 문제가 지워지고 캐릭터와 이름을 다시 골라요.\n(플레이 기록과 설정은 남아요)')) return;
-            Store.resetGame();
-            state.session = null; state.raid = null; state.result = null; state.editing = false;
-            state.onboardChar = 'guard'; state.onboardName = '';
-            go('onboard');
+            confirmGameRestart('새 마을을 시작할까요?', '현재 마을과 오답 노트, 내가 추가한 문제가 지워져요. 플레이 기록과 설정은 남아요.', '새 마을 시작', function () {
+              Store.resetGame();
+              state.session = null; state.raid = null; state.result = null; state.editing = false;
+              state.onboardChar = 'guard'; state.onboardName = '';
+              go('onboard');
+            });
           } }, '처음부터 새로 시작 (캐릭터·이름 다시 고르기)')
         : h('button', { class: 'title-link title-secondary', type: 'button', onclick: function () { state.focusSave = true; go('settings'); } }, '다른 기기 마을 불러오기 (옮기기 코드)'),
       h('p', { class: 'save-note' }, '이 브라우저에만 저장돼요. 로그인 없이 이용할 수 있고, 다른 기기로 옮기려면 설정의 옮기기 코드를 사용해 주세요.')));
@@ -698,7 +699,7 @@
     frag.appendChild(header('게임 설명', '시큐어 타운 사용 설명서'));
 
     frag.appendChild(h('section', { class: 'card about' },
-      h('h2', { class: 'about-head' }, h('span', { class: 'about-ic', 'aria-hidden': 'true' }, '💭'), '왜 만들었나요'),
+      h('h2', { class: 'about-head' }, h('span', { class: 'about-ic', 'aria-hidden': 'true' }, '💡'), '왜 만들었나요'),
       h('p', null, '부트캠프에서 보안·IT를 배우며 매일 필기를 정리했지만, 정리한 노트를 다시 펴 보는 날은 거의 없었어요. 정리와 복습이 따로 놀면 복습은 자꾸 미뤄지더라고요.'),
       h('p', null, '그래서 개념 문제를 풀수록 마을이 자라고, 틀린 문제는 오답 노트에 쌓여 다시 풀게 되는 게임을 만들었어요.'),
       h('p', null, '보안 엔지니어를 꿈꾸는 만큼 마을을 지키는 일을 시스템을 지키는 일에 빗댔어요. 틀린 개념은 취약점, 다시 맞히는 복습은 패치예요.')));
@@ -1376,6 +1377,15 @@
     go('check');
   }
 
+  function restartCheckButton() {
+    return h('button', { class: 'restart-btn', type: 'button', onclick: function () {
+      confirmGameRestart('점검 시작 화면으로 돌아갈까요?', '진행 중인 판이 끝나요. 이미 얻은 벽돌과 점수는 남아요.', '점검 시작 화면으로', function () {
+        state.session = null;
+        go('check');
+      });
+    } }, '↺ 처음부터 다시');
+  }
+
   function renderCheck() {
     var s = state.session;
     var frag = document.createDocumentFragment();
@@ -1386,7 +1396,7 @@
     var pill = h('span', { class: 'pill timer-pill' }, art('timer'), h('span', null, s.bonusSeconds + '초 보너스'));
     var label = s.opts.onlyWrong ? '오답 다시 풀기' : s.opts.subject ? s.opts.subject + ' 점검' : s.opts.subjects ? '고른 분야 ' + s.opts.subjects.length + '개 점검' : '마을 점검';
     frag.appendChild(header(label + ' 중', '점검 ' + (s.index + 1) + ' / ' + total, pill));
-    if (s.pausedAt) { frag.appendChild(pausedCard()); return frag; }
+    if (s.pausedAt) { frag.appendChild(pausedCard(restartCheckButton())); return frag; }
     frag.appendChild(h('div', { class: 'bar', style: { marginTop: '-6px', marginBottom: '6px' } },
       h('span', { style: { width: ((s.index + (s.answered ? 1 : 0)) / total * 100) + '%' } })));
     // 지금 상태: 맞힌 수와 통과 기준, 조작 방법
@@ -1448,10 +1458,7 @@
     }
     frag.appendChild(h('div', { class: 'play-actions' },
       s.answered ? null : pauseButton(),
-      h('button', { class: 'restart-btn', type: 'button', onclick: function () {
-        if (!window.confirm('이번 판을 처음부터 다시 할까요? (지금까지 쌓은 벽돌과 점수는 그대로예요)')) return;
-        startCheck(s.opts);
-      } }, '↺ 처음부터 다시')));
+      restartCheckButton()));
     return frag;
   }
 
@@ -1751,6 +1758,22 @@
 
   /* ---------- 상점 구매 팝업: ① 살까요? → ② 구매 완료 (코인이 줄고 아이템이 톡) ---------- */
   var SHOP_ART = { shield: 'shieldBig', time: 'timer' };
+  function confirmGameRestart(title, message, label, action) {
+    var dialog = h('dialog', { class: 'modal-card restart-dialog', 'aria-labelledby': 'restart-dialog-title', 'aria-describedby': 'restart-dialog-message' },
+      h('span', { class: 'restart-dialog-icon', 'aria-hidden': 'true' }, '↺'),
+      h('h2', { id: 'restart-dialog-title' }, title),
+      h('p', { id: 'restart-dialog-message' }, message),
+      h('div', { class: 'btn-row' },
+        h('button', { class: 'btn outline', type: 'button', autofocus: true, onclick: function () { dialog.close(); } }, '취소'),
+        h('button', { class: 'btn restart-accept', type: 'button', onclick: function () {
+          dialog.close();
+          action();
+        } }, label)));
+    dialog.addEventListener('close', function () { dialog.remove(); });
+    document.body.appendChild(dialog);
+    dialog.showModal();
+  }
+
   function closeModal() {
     var m = document.querySelector('.modal-back');
     if (m) m.remove();
@@ -2057,7 +2080,8 @@
     frag.appendChild(h('div', { class: 'row raid-meta muted-dark' },
       h('span', null, '문제 ' + (r.index + 1) + ' / ' + total),
       h('span', null, '막아낸 공격 ' + r.blocked + ' · ' + r.need + '개 이상 성공')));
-    frag.appendChild(h('div', { class: 'raid-scene', 'aria-hidden': 'true' },
+    var sceneState = r.feedback ? (r.feedback.ok ? ' is-blocked' : ' is-hit') : ' is-attacking';
+    frag.appendChild(h('div', { class: 'raid-scene' + sceneState, 'aria-hidden': 'true' },
       h('div', { class: 'art' }, art('wall')), h('div', { class: 'art' }, art('shieldSmall')), h('div', { class: 'art hk' }, art('hackers'))));
 
     var input = h('input', { class: 'input', id: 'raid-answer', autocomplete: 'off', placeholder: '용어를 입력하고 Enter', disabled: !!r.feedback, 'data-autofocus': !r.feedback });
@@ -2204,11 +2228,11 @@
   function pauseButton() {
     return h('button', { class: 'pause-btn', type: 'button', 'aria-label': '일시정지 (P)', onclick: pause }, '⏸ 일시정지');
   }
-  function pausedCard() {
+  function pausedCard(restart) {
     return h('section', { class: 'card paused-card', role: 'status' },
       h('h2', { class: 'card-title' }, '일시정지 중'),
       h('p', { class: 'muted' }, '시간이 멈춰 있어요. 계속하면 멈춘 시점부터 이어져요.'),
-      h('button', { class: 'btn', type: 'button', 'data-autofocus': true, onclick: resume }, '계속하기 (Enter / P)'));
+      h('button', { class: 'btn', type: 'button', 'data-autofocus': true, onclick: resume }, '계속하기 (Enter / P)'), restart);
   }
   // 다른 창·탭으로 가면 자동으로 멈춘다 (돌아왔을 때 시간이 다 지나 실패하지 않게)
   document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); });
@@ -2217,7 +2241,7 @@
   /* ---------- 키보드 ---------- */
   // 점검: 숫자키 1~4로 보기 고르기 (Enter는 포커스된 버튼·입력창이 처리한다)
   document.addEventListener('keydown', function (e) {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('.restart-dialog[open]')) return;
     var tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
     var p = playing();
