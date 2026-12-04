@@ -675,7 +675,7 @@
           } }, '처음부터 새로 시작 (캐릭터·이름 다시 고르기)')
         : h('button', { class: 'title-link title-secondary', type: 'button', onclick: function () { state.focusSave = true; go('settings'); } }, '다른 기기 마을 불러오기 (옮기기 코드)'),
       h('p', { class: 'save-note' }, '이 브라우저에만 저장돼요. 로그인 없이 이용할 수 있고,', h('br'), '다른 기기로 옮기려면 설정의 옮기기 코드를 사용해 주세요.')));
-    frag.firstChild.appendChild(creditLine());   // 만든 사람 표기도 같은 흐름 안에 (간격이 들쭉날쭉하지 않게)
+
     return frag;
   }
 
@@ -704,10 +704,6 @@
   }
 
   // 만든 사람 표기 (이름은 여기 한 곳만 바꾸면 화면 전체에 반영)
-  var CREDIT = { name: '김수현' };
-  function creditLine() {
-    return h('p', { class: 'credit' }, '기획 개발 | ' + CREDIT.name);
-  }
 
   /* ---------- 게임 설명 (개발 계기 + 사용 설명서) ---------- */
   function openAbout() {
@@ -751,7 +747,7 @@
         rule('#E07B39', '🔥', '콤보와 매일 가속', '한 판 안에서 3연속 정답이면 코인 +2, 5연속이면 +5, 전부 맞히면 방패 +' + PERFECT_SHIELD + '. 매일 이어서 풀면 연속 3일부터 정답 벽돌이 2장, 7일부터 3장이 돼서 마을이 더 빨리 자라요.'),
         rule('#D9A93A', '●', '코인과 상점', '정답이면 2코인, 빨리 맞히면 5코인이에요. 코인으로 습격 아이템(방어 방패·시간 연장)을 살 수 있어요.'),
         rule('#F2994A', '☠', '해커 습격', '제한 시간 안에 직접 입력 문제(최대 10개)를 절반 이상 맞히면 방어 성공! 해커는 내가 틀렸던 문제와 어려운 문제를 노려요. 실패하면 금 간 건물 1곳이 점거되고, 그 분야 점검에서 한 문제를 맞히면 되찾아요.'),
-        rule('#3D7A2C', '⌨', '키보드로 하기', '보기는 숫자키 1~4, 다음 문제는 Enter나 아무 숫자키, 직접 입력은 입력 후 Enter. 버튼 사이는 Tab으로 이동해요.'))));
+        rule('#3D7A2C', '⌨', '키보드로 하기', '보기는 숫자키 1~4, 다음 문제는 Enter나 버튼, 직접 입력은 입력 후 Enter. 버튼 사이는 Tab으로 이동해요.'))));
 
     // 불(연속 공부일)과 방패(보안 점수)가 오르내리는 방법
     var row = function (what, value, good) {
@@ -776,7 +772,7 @@
     frag.appendChild(fold('알아 두세요', 'beige',
       h('p', null, '기록은 지금 쓰는 기기의 브라우저에 저장돼서, 매일 같은 브라우저로 들어오면 그대로 이어져요. 다른 기기로 옮길 때는 설정의 \'백업 파일 저장 / 불러오기\'를 써요. 로그인은 필요 없어요.'),
       h('p', null, '저장값이 깨지면 마지막 정상 상태로 자동 복구해요. 처음부터 다시 하고 싶으면 설정의 \'새 게임 시작\'을 눌러요.')));
-    frag.appendChild(creditLine());
+
     return frag;
   }
 
@@ -1426,7 +1422,7 @@
     frag.appendChild(h('div', { class: 'row play-status' },
       h('span', null, '맞힌 문제 ', h('b', null, String(s.correct)), ' · 통과 기준 ' + need + '개',
         (s.combo || 0) >= 2 ? h('span', { class: 'combo' }, ' 🔥 ' + s.combo + '콤보') : null),
-      h('span', null, q.type === 'input' ? '입력 후 Enter' : '숫자키 1~4로 답 · 숫자키나 Enter로 다음')));
+      h('span', null, q.type === 'input' ? '입력 후 Enter' : '숫자키 1~4로 답 · Enter나 버튼으로 다음')));
 
     frag.appendChild(h('section', { class: 'card' },
       h('div', { class: 'qtags' }, h('span', { class: 'tag' }, q.card.subject), q.card.cert ? h('span', { class: 'tag cert' }, q.card.cert) : null, h('span', { class: 'tag' }, q.label)),
@@ -2275,15 +2271,11 @@
     var p = playing();
     if (p && (e.key === 'p' || e.key === 'P' || e.key === 'ㅔ')) { e.preventDefault(); if (p.pausedAt) resume(); else pause(); return; }
     if (p && p.pausedAt) return;   // 멈춘 동안에는 답을 받지 않는다
-    if (state.tab === 'check' && state.session && /^[1-4]$/.test(e.key)) {
-      var s = state.session;
-      if (!s.answered) {
-        var btn = screen.querySelector('.option[data-key="' + e.key + '"]');
-        if (btn) { e.preventDefault(); btn.click(); }
-      } else if (Date.now() - (s.answered.at || 0) > 400) {
-        // 답을 본 뒤 숫자키를 한 번 더 누르면 다음 문제로 (연타로 해설을 건너뛰지 않게 0.4초 뒤부터)
-        var next = screen.querySelector('.next-btn');
-        if (next) { e.preventDefault(); next.click(); }
+    if (state.tab === 'check' && state.session && !state.session.answered && /^[1-4]$/.test(e.key)) {
+      var btn = screen.querySelector('.option[data-key="' + e.key + '"]');
+      if (btn) {
+        e.preventDefault();
+        if (!e.repeat) btn.click();
       }
     }
   });
