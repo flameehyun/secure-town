@@ -172,9 +172,15 @@ body:is(.theme-sky, .theme-sunset, .theme-blossom, .theme-mint):not(.raid-mode):
 }
 .shop-item-info { display: flex; align-items: center; gap: .55rem; min-width: 0; }
 .shop-item-copy { display: grid; gap: .16rem; min-width: 0; }
-.security-tip .row { flex-wrap: wrap; gap: .35rem; }
-.security-tip-copy { margin-top: .55rem; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
-.security-tip-copy p { margin: .23rem 0 .48rem; }
+.raid-tip .row { flex-wrap: wrap; gap: .35rem; }
+.raid-tip .row > b { font: 700 14px/1.4 var(--font-body); }
+.raid-tip :is(p, .security-tip-copy > strong) {
+  font: 400 14.5px/1.55 var(--font-body);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.raid-tip > p, .security-tip-copy { margin: 6px 0 0; }
+.security-tip-copy > strong { display: block; }
+.security-tip-copy > p { margin: 0; }
 
 .note-mastery { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .3em; color: var(--sage-text, #514c3f); font-size: .78rem; }
 .note-mastery .stars { white-space: nowrap; }
