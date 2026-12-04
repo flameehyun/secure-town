@@ -562,11 +562,10 @@
         // 습격 중에는 지킴이가 방패를 들고 마을을 지킨다
         h('span', { class: 'w-guard' + (night ? ' armed' : '') + (re ? ' react-' + re.type : '') },
           re ? h('span', { class: 'bubble w-bubble react-line' }, re.text) : speechBubble(town, night, 'w-bubble'),
-          UI.character(town.character, re ? re.mood : 'happy', 'w-char'),
-          isHome ? h('span', { class: stage.step === 1 ? 'w-guard-home' : 'w-guard-stage', role: 'img', 'aria-label': stage.name, title: stage.name },
-            stage.step === 1 ? art('house') : stageIcon(stage.step, 'w-guard-stage-icon')) : null,
-          re ? reactDeco(re.type) : null,
-          night ? art('shieldSmall', 'w-held-shield') : null),
+          h('span', { class: 'w-guard-estate estate-' + stage.step, role: 'img', 'aria-label': stage.name + ' 단계의 집', title: stage.name },
+            art('estate' + stage.step)),
+          UI.character(town.character, re ? re.mood : 'happy', 'w-char', night),
+          re ? reactDeco(re.type) : null),
         night ? h('span', { class: 'w-hackers' }, art('hackers')) : null));
     } else {
       world.appendChild(h('div', { class: 'w-chars' }, UI.CHARACTERS.map(function (c) { return UI.character(c.key, 'happy', 'w-char'); })));
@@ -2106,7 +2105,7 @@
       h('span', null, '막아낸 공격 ' + r.blocked + ' · ' + r.need + '개 이상 성공')));
     var sceneState = r.feedback ? (r.feedback.ok ? ' is-blocked' : ' is-hit') : ' is-attacking';
     frag.appendChild(h('div', { class: 'raid-scene' + sceneState, 'aria-hidden': 'true' },
-      h('div', { class: 'art' }, art('wall')), h('div', { class: 'art' }, art('shieldSmall')), h('div', { class: 'art hk' }, art('hackers'))));
+      h('div', { class: 'art' }, art('wall')), h('div', { class: 'art' }, art('raidShield')), h('div', { class: 'art hk' }, art('hackers'))));
 
     var input = h('input', { class: 'input', id: 'raid-answer', autocomplete: 'off', placeholder: card.scenario ? '정답을 입력하고 Enter' : '용어를 입력하고 Enter', disabled: !!r.feedback, 'data-autofocus': !r.feedback });
     var fb = r.feedback;

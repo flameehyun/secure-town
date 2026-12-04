@@ -211,6 +211,73 @@
       '<g fill="#F2994A"><circle cx="38" cy="64" r="2.5"/><circle cx="46" cy="64" r="2.5"/><circle cx="91" cy="56" r="3"/><circle cx="101" cy="56" r="3"/></g></svg>'
   };
 
+  // 방패 면과 손을 같은 SVG에 그려 지킴이가 움직일 때 함께 움직이게 한다.
+  var RAID_SHIELD = '<path d="M24 3 5 10v13c0 12 8 21 19 27 11-6 19-15 19-27V10z" fill="#607D90" stroke="#D7E5ED" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M24 8 10 13v10c0 9 5 17 14 22 9-5 14-13 14-22V13z" fill="#526B7E" stroke="#354C5F" stroke-width="1.3"/>' +
+    '<path d="M24 9 11 14v9c0 9 5 16 13 21z" fill="#7190A3" opacity=".48"/>' +
+    '<path d="m16 25 5 5 11-11" fill="none" stroke="#FFF4DB" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>';
+
+  ART.raidShield = '<svg viewBox="0 0 48 52">' + RAID_SHIELD + '</svg>';
+
+  // 홈과 게임 화면에 쓰는 성장 단계별 집. 크기 이외에 외관도 단계마다 달라진다.
+  var ESTATE_MARK = '<path d="M0-5-4-3v4q0 3 4 5 4-2 4-5v-4z" fill="#607D90" stroke="#E8F3F7" stroke-width="1"/>' +
+    '<path d="m-1.8 0 1.3 1.3 2.4-2.4" fill="none" stroke="#fff" stroke-width=".8" stroke-linecap="round"/>';
+  function estate(body) {
+    return '<svg viewBox="0 0 164 145">' +
+      '<ellipse cx="82" cy="135" rx="75" ry="7" fill="#54775B" opacity=".25"/>' +
+      '<g stroke-linejoin="round" stroke-linecap="round">' + body + '</g></svg>';
+  }
+
+  ART.estate1 = estate(
+    '<path d="M31 77h99v56H31z" fill="#FFF0D3" stroke="#BB946D" stroke-width="2"/>' +
+    '<path d="M23 80 80 39l58 41z" fill="#CF835B" stroke="#985C43" stroke-width="2.5"/>' +
+    '<path d="M42 93h22v21H42z" fill="#A4D4EC" stroke="#688FA7" stroke-width="2"/><path d="M53 93v21M42 104h22" stroke="#EAF8FF"/>' +
+    '<path d="M87 133v-31a7 7 0 0 1 7-7h13a7 7 0 0 1 7 7v31z" fill="#A66B47" stroke="#815234" stroke-width="2"/>' +
+    '<g transform="translate(100 106) scale(1.25)">' + ESTATE_MARK + '</g>');
+
+  ART.estate2 = estate(
+    '<path d="M17 94h130v40H17zM39 67h86v67H39z" fill="#FFF0D5" stroke="#C29772" stroke-width="2"/>' +
+    '<path d="M11 94l24-19h94l24 19zM31 68l51-40 51 40z" fill="#C97D59" stroke="#9B6048" stroke-width="2.5"/>' +
+    '<path d="M28 104h13v16H28zM122 104h13v16h-13zM72 61a10 10 0 0 1 20 0v15H72z" fill="#A6D8EF" stroke="#6D9CB3" stroke-width="2"/>' +
+    '<path d="M67 133v-27h30v27z" fill="#9C684B" stroke="#7E5137" stroke-width="2"/>' +
+    '<path d="M58 105 82 89l24 16z" fill="#DD9A70" stroke="#A76B4B" stroke-width="2"/>' +
+    '<path d="M82 105v6" stroke="#6F5343" stroke-width="2"/><circle cx="82" cy="114" r="3" fill="#FFE697"/>');
+
+  ART.estate3 = estate(
+    '<path d="M23 54h118v79H23z" fill="#FAE9CB" stroke="#C59F79" stroke-width="2"/>' +
+    '<path d="M16 54h132l-14-17H30zM50 54l32-27 32 27z" fill="#CB805B" stroke="#9C6148" stroke-width="2"/>' +
+    '<path d="M119 37V15m-5 2h10" stroke="#607E87" stroke-width="2"/><circle cx="119" cy="14" r="2.5" fill="#88C6DB"/>' +
+    '<path d="M38 63h15v14H38zM62 63h15v14H62zM87 63h15v14H87zM111 63h15v14h-15zM38 86h15v14H38zM111 86h15v14h-15z" fill="#9ED0E9" stroke="#6E99AE" stroke-width="1.7"/>' +
+    '<path d="M64 132v-27h36v27z" fill="#9A674A"/><path d="M54 107l28-19 28 19z" fill="#FFF1D6" stroke="#B6805C" stroke-width="2"/>' +
+    '<path d="M57 134v-17h50v17M65 117v17M73 117v17M82 117v17M91 117v17M99 117v17M57 128h50" fill="none" stroke="#526674" stroke-width="2"/>');
+
+  ART.estate4 = estate(
+    '<path d="M15 77h134v56H15zM35 51h94v82H35z" fill="#D6EDDE" stroke="#729A8B" stroke-width="2"/>' +
+    '<path d="M30 54 82 25l52 29z" fill="#94C7B2" stroke="#5A9180" stroke-width="2.5"/>' +
+    '<path d="M52 55 82 36l30 19v60H52zM23 86h19v26H23zM122 86h19v26h-19z" fill="#8BCDE6" stroke="#548FA8" stroke-width="2"/>' +
+    '<path d="M82 39v75M52 68h60M52 85h60M52 101h60" stroke="#BFE8F3" stroke-width="1.3"/>' +
+    '<path d="M19 57h29l7-12H26zM117 57h29l-7-12h-29z" fill="#517C9C" stroke="#E3F2F7" stroke-width="1.5"/>' +
+    '<path d="M25 51h26m-15-5-6 10m15-10-6 10m75-5h28m-22-5 6 10m4-10 6 10" stroke="#A9D6EA"/>' +
+    '<path d="M54 133v-19h56v19z" fill="#5B9BB5" stroke="#456D86" stroke-width="2"/><path d="M45 114 82 97l37 17z" fill="#E7F2D9" stroke="#71998A" stroke-width="2"/>' +
+    '<circle cx="76" cy="109" r="2" fill="#68AD7B"/><circle cx="82" cy="109" r="2" fill="#E6BC5F"/><circle cx="88" cy="109" r="2" fill="#729FCC"/>');
+
+  ART.estate5 = estate(
+    '<path d="M14 65h29v68H14zM121 65h29v68h-29zM40 38h84v95H40z" fill="#FFF0D2" stroke="#BF9D74" stroke-width="2"/>' +
+    '<path d="M9 66l20-24 20 24zM115 66l20-24 20 24z" fill="#6EA3A5" stroke="#477E80" stroke-width="2.5"/>' +
+    '<path d="M34 41 82 10l48 31z" fill="#76A990" stroke="#4F806C" stroke-width="2.5"/>' +
+    '<path d="M82 12V5" stroke="#B58A4D" stroke-width="2"/><circle cx="82" cy="4" r="2.5" fill="#FFD887"/>' +
+    '<path d="M22 75h12v36H22zM130 75h12v36h-12zM51 49h14v17H51zM75 49h14v17H75zM99 49h14v17H99zM51 74h14v15H51zM99 74h14v15H99z" fill="#98CEEA" stroke="#648DA6" stroke-width="1.7"/>' +
+    '<path d="M42 93h80M15 115h28m78 0h29" stroke="#D2AF83" stroke-width="2"/>' +
+    '<path d="M60 133v-17a22 22 0 0 1 44 0v17z" fill="#75B1CB" stroke="#527E99" stroke-width="2.5"/><path d="M49 107 82 89l33 18z" fill="#D68D66" stroke="#9D6C52" stroke-width="2"/>' +
+    '<g transform="translate(82 100) scale(1.4)">' + ESTATE_MARK + '</g>');
+
+  function heldShield(key) {
+    var grip = key === 'cat' ? ['#F5B774', '#FFF3DF', 76] : key === 'lock' ? ['#AE9AE6', '#D6C8FF', 80] : ['#6AB54C', '#A8DC8B', 78];
+    return '<g data-gear="raid-shield" transform="translate(37 ' + grip[2] + ') scale(.94 .77)">' + RAID_SHIELD +
+      '<ellipse cx="5" cy="26" rx="6" ry="8" fill="' + grip[0] + '"/><ellipse cx="43" cy="26" rx="6" ry="8" fill="' + grip[0] + '"/>' +
+      '<ellipse cx="6" cy="25" rx="3.5" ry="5" fill="' + grip[1] + '"/><ellipse cx="42" cy="25" rx="3.5" ry="5" fill="' + grip[1] + '"/></g>';
+  }
+
   function art(name, cls) {
     var tpl = document.createElement('template');
     tpl.innerHTML = ART[name];   // 고정 문자열만 들어간다
@@ -291,9 +358,10 @@
       face(60, 62, mood) + '</svg>';
   }
 
-  function character(key, mood, cls) {
+  function character(key, mood, cls, armed) {
     var tpl = document.createElement('template');
-    tpl.innerHTML = characterSvg(key, mood || 'happy');   // 고정 문자열만 조합한다
+    var svg = characterSvg(key, mood || 'happy');
+    tpl.innerHTML = armed ? svg.replace('</svg>', heldShield(key) + '</svg>') : svg;
     var node = tpl.content.firstChild;
     if (cls) node.setAttribute('class', cls);
     node.setAttribute('aria-hidden', 'true');

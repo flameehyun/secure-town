@@ -1159,28 +1159,19 @@ html { scroll-padding-bottom: 80px; }
 /* 습격 중: 지킴이가 방패를 든다 */
 @media (min-width: 1000px) {
   .w-guard { position: relative; display: inline-block; z-index: 1; }
-  .w-guard-stage {
-    position: absolute; left: calc(100% - 6px); bottom: 12px;
-    display: grid; place-items: center; width: 42px; height: 42px;
-    border-radius: 50%; background: var(--paper); border: 2px solid var(--line);
-    color: var(--ink); font-size: 23px; line-height: 1;
-  }
-  .w-guard-stage svg { display: block; width: 26px; height: 26px; }
-  .w-guard-home {
-    position: absolute;
-    left: 69%;
-    bottom: 25%;
-    width: 70%;
+  .w-guard-estate {
+    position: absolute; left: 55%; bottom: 15%;
+    width: 86%; max-width: calc((var(--side) - 120px) / 2 + 48px);
     pointer-events: none;
   }
-  .w-guard-home svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    filter: drop-shadow(0 4px 2px rgba(52, 78, 43, .2));
+  .w-guard-estate.estate-1 { width: 72%; left: 65%; bottom: 19%; }
+  .w-guard-estate.estate-2 { width: 82%; left: 60%; }
+  .w-guard-estate.estate-4, .w-guard-estate.estate-5 { width: 101%; }
+  .w-guard-estate svg {
+    display: block; width: 100%; height: auto;
+    filter: drop-shadow(0 3px 2px rgba(52, 78, 43, .18));
   }
-  .w-held-shield { position: absolute; right: -14px; bottom: 10px; width: 56px; height: 62px; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .25)); animation: shield-up .4s ease-out 1; }
-  @keyframes shield-up { from { transform: translateY(16px) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  #world.night .w-guard-estate svg { filter: brightness(.55) saturate(.58); }
 }
 
 /* 오른쪽 풍경: 지평선(45%)부터 지킴이 앞까지 듬성듬성 집·도시 (멀수록 작고 옅게) */
