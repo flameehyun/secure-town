@@ -1507,7 +1507,7 @@
 
   function restartCheckButton() {
     return h('button', { class: 'restart-btn', type: 'button', onclick: function () {
-      confirmGameRestart('점검 시작 화면으로 돌아갈까요?', '진행 중인 판이 끝나요. 이미 얻은 벽돌과 점수는 남아요.', '점검 시작 화면으로', function () {
+      confirmGameRestart('점검 시작 화면으로 돌아갈까요?', ['진행 중인 판이 끝나요.', h('br'), '벽돌과 점수는 그대로 남아요.'], '점검 시작 화면으로', function () {
         state.session = null;
         go('check');
       });
@@ -2219,7 +2219,7 @@
 
   function restartPracticeButton() {
     return h('button', { class: 'restart-btn on-raid', type: 'button', onclick: function () {
-      confirmGameRestart('연습 습격 시작 화면으로 돌아갈까요?', '진행 중인 연습이 끝나요. 시작 화면에서 다시 도전할 수 있어요.', '습격 시작 화면으로', function () {
+      confirmGameRestart('연습 습격 시작 화면으로 돌아갈까요?', ['진행 중인 연습이 끝나요.', h('br'), '시작 화면에서 다시 도전할 수 있어요.'], '습격 시작 화면으로', function () {
         state.raid = null;
         go('raid');
       });
@@ -2430,9 +2430,9 @@
     var raid = mode === 'raid';
     var name = raid ? '습격' : '점검';
     var title = canRestart ? (raid ? '연습 습격' : name) + ' 시작 화면으로 돌아갈까요?' : '일시정지 중';
-    var message = !canRestart ? '시간이 멈췄어요. 계속하면 이어서 방어할 수 있어요.'
-      : raid ? '진행 중인 연습이 끝나요. 시작 화면에서 다시 도전할 수 있어요.'
-        : '진행 중인 판이 끝나요. 이미 얻은 벽돌과 점수는 남아요.';
+    var message = !canRestart ? ['시간이 멈췄어요.', h('br'), '계속하면 이어서 방어할 수 있어요.']
+      : raid ? ['진행 중인 연습이 끝나요.', h('br'), '시작 화면에서 다시 도전할 수 있어요.']
+        : ['진행 중인 판이 끝나요.', h('br'), '벽돌과 점수는 그대로 남아요.'];
     var dialog = h('dialog', { class: 'modal-card restart-dialog restart-' + mode + ' pause-dialog pause-' + mode,
       'aria-labelledby': 'pause-title', 'aria-describedby': 'pause-message' },
       h('span', { class: 'restart-dialog-icon', 'aria-hidden': 'true' }, canRestart ? '↺' : 'Ⅱ'),

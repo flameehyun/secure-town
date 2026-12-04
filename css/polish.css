@@ -218,3 +218,5 @@ body.theme-mint:not(.raid-mode):not(.raid-loss) .screen {
 .w-stage-toggle:is(:hover, :focus-visible), .stage-btn:is(:hover, :focus-visible) .stage-more {
   background: #ffffffbd;
 }
+
+.restart-dialog :is(#restart-dialog-message, #pause-message) { word-break: keep-all; overflow-wrap: anywhere; }
