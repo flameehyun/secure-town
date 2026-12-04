@@ -200,5 +200,10 @@ body.theme-mint:not(.raid-mode):not(.raid-loss) .screen {
 
 .stat-tip .stat-tip-title { display: flex; align-items: center; gap: 6px; }
 .stat-tip-title svg { width: 18px; height: 18px; flex: 0 0 auto; }
-.stat-tip .stat-tip-title .coin-dot { flex: 0 0 auto; box-shadow: inset 0 1px 0 #fff5c8; }
+.stat-tip-title.stat-tip-flame svg { fill: #f6a34a; }
+.stat-tip .stat-tip-title .coin-dot {
+  display: inline-block; flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FFF1B0, #F5C64C 60%, #DCA43A);
+  border: 1.5px solid #C99335;
+}
 .stat-tip .stat-tip-title .coin-dot::before { content: none; }

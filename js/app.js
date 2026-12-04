@@ -1802,7 +1802,7 @@
   function statPill(kind, town, align) {
     var boost = brickBoost(town);
     var info = {
-      streak: { icon: art('flame'), value: town.streak + '일', title: '연속 공부 ' + town.streak + '일',
+      streak: { icon: art('flame'), tipIcon: 'flame', value: town.streak + '일', title: '연속 공부 ' + town.streak + '일',
         lines: ['하루에 한 판 이상 풀면 하루씩 늘어요.',
           '3일부터 정답 벽돌 2장, 7일부터 3장 · 지금 ' + boost + '장',
           '7일마다 방패 +' + Store.STREAK_BONUS.week + ', 30일마다 +' + Store.STREAK_BONUS.month] },
@@ -1828,7 +1828,7 @@
   function showTip(btn, info, align, pin) {
     hideTip(true);
     var el = h('div', { class: 'stat-tip ' + align, role: 'tooltip' },
-      h('b', { class: 'stat-tip-title' }, info.tipIcon ? art(info.tipIcon) : info.icon.cloneNode(true), info.title), info.lines.map(function (t) { return h('span', null, t); }));
+      h('b', { class: 'stat-tip-title' + (info.tipIcon === 'flame' ? ' stat-tip-flame' : '') }, info.tipIcon ? art(info.tipIcon) : info.icon.cloneNode(true), info.title), info.lines.map(function (t) { return h('span', null, t); }));
     document.body.appendChild(el);
     var r = btn.getBoundingClientRect(), w = el.offsetWidth;
     var left = align === 'right' ? r.right - w : r.left;
