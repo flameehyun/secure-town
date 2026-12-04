@@ -2261,6 +2261,11 @@
       h('p', { class: 'muted' }, '시간이 멈춰 있어요. 계속하면 멈춘 시점부터 이어져요.'),
       h('button', { class: 'btn', type: 'button', 'data-autofocus': true, onclick: resume }, '계속하기 (Enter / P)'), restart);
   }
+  window.addEventListener('blur', pause);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pause();
+  });
+
   /* ---------- 키보드 ---------- */
   // 점검: 숫자키 1~4로 보기 고르기 (Enter는 포커스된 버튼·입력창이 처리한다)
   document.addEventListener('keydown', function (e) {
