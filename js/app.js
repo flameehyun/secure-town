@@ -9,7 +9,7 @@
 
   var state = {
     tab: 'title',        // 앱을 열면 항상 게임 타이틀 화면부터
-    onboardChar: 'cat',
+    onboardChar: 'guard',
     onboardName: '',
     editing: false,      // 첫 설정 화면을 '이름·지킴이 바꾸기'로 쓰는 중
     noteSubject: null,   // 오답 노트 분야 필터 (null = 전체)
@@ -75,7 +75,6 @@
     screen.textContent = '';
     // 실제로 습격 문제를 푸는 동안에만 어두운 숲색으로 바뀐다 (대기·결과 화면은 평소 색)
     document.body.classList.toggle('raid-mode', state.tab === 'raid' && !!state.raid);
-    document.body.classList.toggle('home-view', state.tab === 'title');
     document.body.classList.toggle('no-tabs', !!NO_TABS[state.tab]);
     document.body.classList.toggle('reduce-motion', !!settings().reduceMotion);
     applyTheme();
@@ -412,7 +411,14 @@
       for (var i = 0; i < 14; i++) petals.appendChild(h('i', { style: { left: (i * 7.3 % 100) + '%', animationDelay: (i * 0.9 % 9) + 's', animationDuration: (9 + i % 5) + 's' } }));
       document.body.appendChild(petals);
     } else if (key !== 'blossom' && petals) petals.remove();
-
+    // 사이버 블루: 0·1과 자물쇠·방패가 천천히 떠오른다
+    var bits = document.getElementById('bits');
+    if (key === 'cyber' && !bits) {
+      bits = h('div', { id: 'bits', 'aria-hidden': 'true' });
+      var glyph = ['0', '1', '1', '0', '🔒', '1', '0', '🛡', '0', '1', '1', '0', '🔑', '1', '0', '1'];
+      for (var j = 0; j < glyph.length; j++) bits.appendChild(h('i', { style: { left: (j * 6.3 + 2) % 100 + '%', animationDelay: (j * 1.3 % 12) + 's', animationDuration: (12 + j % 6) + 's' } }, glyph[j]));
+      document.body.appendChild(bits);
+    } else if (key !== 'cyber' && bits) bits.remove();
   }
 
   /* ---------- 건물 성장 연출 ----------
@@ -458,16 +464,8 @@
     return el;
   }
 
-  function appendSubjectSlot(grid, stage, count) {
-    if (count >= stage.slots) return;
-    grid.appendChild(h('button', { class: 'tile locked subject-slot', type: 'button', onclick: function () {
-      state.manageSubjects = true;
-      go('note');
-    } }, h('span', { class: 'plus', 'aria-hidden': 'true' }, '+'), '분야 추가'));
-  }
-
   function renderWorld() {
-    if (!world || state.tab === 'title' || !window.matchMedia('(min-width: 1000px)').matches) { if (world) world.textContent = ''; return; }
+    if (!world || !window.matchMedia('(min-width: 1000px)').matches) { if (world) world.textContent = ''; return; }
     var town = Store.loadTown();
     var started = !!town.character;
     var stage = started ? Town.stage(town) : { step: 1, name: '시골 마을' };
@@ -482,7 +480,7 @@
         h('b', { class: 'w-name' }, townTitle(town)),
         // 오른쪽 정렬: 단계 + 불·방패·코인
         h('span', { class: 'w-right' },
-          h('button', { class: 'w-stage', type: 'button', onclick: function () { openStageGuide(stage); } }, stageIcon(stage.step, 'w-stage-icon'), stage.name),
+          h('span', { class: 'w-stage', title: stage.step + '단계' }, stageIcon(stage.step, 'w-stage-icon'), stage.name),
           h('span', { class: 'w-stats' }, statPill('streak', town, 'right'), statPill('shield', town, 'right'), statPill('coin', town, 'right')))));
     }
 
@@ -496,7 +494,12 @@
       state.bump = null;
       var row = h('div', { class: 'w-buildings', role: 'group', 'aria-label': '내 마을 건물 · 누르면 그 분야 점검' });
       var built = Town.built(town);
-      built.forEach(function (s) {
+      // 단계별 구분선: 그 단계에서 열린 자리 앞에 '🌾 시골 마을'·'🏘️ 읍내'… 선을 둔다
+      var tierAt = function (i) { var prev = 0; for (var k = 0; k < Town.STAGES.length; k++) { var st = Town.STAGES[k]; if (st.slots > prev && i === prev) return st; prev = st.slots; } return null; };
+      var tierLine = function (st) { return h('div', { class: 'w-tier' + (st.step > stage.step ? ' next' : ''), 'aria-hidden': 'true' }, stageIcon(st.step, 'w-tier-ic'), h('span', null, st.name)); };
+      built.forEach(function (s, idx) {
+        var tier = tierAt(idx);
+        if (tier) row.appendChild(tierLine(tier));
         var b = Town.building(town, s.name);
         var vuln = Town.vulnerableCards(s.name, all).length;
         var occupied = town.occupied === s.name;
@@ -509,7 +512,15 @@
           h('span', { class: 'w-meta' }, (b.level === 0 ? '공사 전' : 'Lv' + b.level) + ' · ' + s.name),
           brickDots(town, s.name)));
       });
-      appendSubjectSlot(row, stage, built.length);
+      // 건물 뒤에 빈 칸 하나만: 기본 5개 + 빈 칸 1 = 6칸(3줄)이 화면 가운데, 분야가 늘면 위로 쌓인다
+      var free = stage.slots - built.length;
+      if (free > 0 && tierAt(built.length)) row.appendChild(tierLine(tierAt(built.length)));   // 새 단계에서 막 열린 빈 자리 앞에도 구분선
+      if (free > 0) {
+        row.appendChild(h('button', { type: 'button', class: 'w-plot', onclick: function () { state.manageSubjects = true; go('note'); } },
+          h('span', { class: 'plot-plus', 'aria-hidden': 'true' }, '+'), '분야 추가', h('span', null, '빈 땅 ' + free + '칸')));
+      } else if (stage.next) {
+        row.appendChild(h('div', { class: 'w-plot locked' }, '🔒', h('span', null, stage.next + '에서 ' + (stage.nextSlots - stage.slots) + '칸 더')));
+      }
       world.appendChild(row);
       // 오른쪽: 지평선부터 지킴이 앞까지 듬성듬성 보안 마을 풍경 (멀수록 작게)
       var re = currentReaction();   // 점검에서 막 답했으면 지킴이가 반응한다
@@ -582,73 +593,46 @@
     return owner ? owner + TOWN_SUFFIX : '나의 시큐어 타운';
   }
 
-  function stageGuide(stage, id, hidden) {
-    return h('section', { class: 'card stage-info', id: id, hidden: hidden },
-      h('p', { class: 'stage-lead' }, Town.STAGES.map(function (s) { return s.name; }).join(' → ') + ', ' + Town.STAGES.length + '단계로 자라요.'),
-      h('ol', { class: 'stage-list' }, Town.STAGES.map(function (s) {
-        var n = s.need;
-        var cond = !n ? '시작' : ['레벨 합계 ' + n.level].concat(
-          n.raidWins ? ['습격 방어 ' + n.raidWins + '회'] : [], n.streak ? ['연속 공부 ' + n.streak + '일'] : [], n.shield ? ['방패 ' + n.shield] : []).join(' + ');
-        return h('li', { class: s.step === stage.step ? 'now' : s.step < stage.step ? 'past' : '' },
-          stageIcon(s.step, 'stage-emoji'),
-          h('span', null, h('b', null, s.step + '. ' + s.name + (s.step === stage.step ? ' · 지금' : '')), h('span', { class: 'muted' }, cond + ' · 건물 ' + s.slots + '칸')));
-      })),
-      h('p', { class: 'muted' }, '방패(보안 점수)가 기준보다 ' + Town.SHIELD_GRACE + ' 넘게 떨어지면 단계가 내려가요. 꾸준히 공부해서 마을을 지켜요!'));
-  }
-  function openStageGuide(stage) {
-    openModal(h('div', { class: 'modal-card stage-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'stage-modal-title' },
-      h('h2', { id: 'stage-modal-title' }, '마을 성장 단계'),
-      stageGuide(stage),
-      h('button', { class: 'btn lemon', type: 'button', 'data-autofocus': true, onclick: closeModal }, '닫기')));
-  }
-
   /* ---------- 타이틀 (게임 메인 화면) ---------- */
   function renderTitle() {
     var town = Store.loadTown();
     var started = !!town.character;
-    var stage = Town.stage(town);
-    var buddy = UI.characterInfo(town.character || state.onboardChar);
-    var building = ['house', 'lab', 'apartment', 'tower', 'fortress'][stage.step - 1];
-    var heading = h('h1', { class: 'home-title' }, started ? townTitle(town) : '시큐어 타운');
-    var name = h('input', { id: 'home-owner', class: 'name-input', maxlength: OWNER_MAX, autocomplete: 'off',
-      required: true, placeholder: '예: 블루', value: state.onboardName, 'aria-describedby': 'home-suffix',
-      oninput: function () {
-        name.setCustomValidity('');
-        state.onboardName = name.value;
-        heading.textContent = name.value.trim() ? name.value.trim() + TOWN_SUFFIX : '시큐어 타운';
-      } });
-    if (!started && state.onboardName.trim()) heading.textContent = state.onboardName.trim() + TOWN_SUFFIX;
+    // 마을 입구 팻말: 그림이 화면 위쪽을 가득 채우고, 이름은 하늘에 매달린 나무 팻말에
+    var scene = h('div', { class: 'title-scene title-hero' }, art('scene', 'scene-bg'),
+      h('div', { class: 'hero-sign' },
+        h('span', { class: 'sign-rope', 'aria-hidden': 'true' }, h('i'), h('i')),
+        h('div', { class: 'sign-board' },
+          h('p', { class: 'eyebrow' }, '보안·IT 공부 마을 키우기'),
+          h('h1', { class: 'logo' }, '시큐어 타운'))),
+      h('div', { class: 'scene-chars' },
+        UI.CHARACTERS.map(function (c) { return UI.character(c.key, 'happy', 'scene-char'); })));
 
     var frag = document.createDocumentFragment();
-    frag.appendChild(h('section', { class: 'title-screen home-screen' },
-      h('div', { class: 'home-tools' },
-        h('button', { class: 'help-btn title-help', type: 'button', onclick: openAbout }, h('span', { 'aria-hidden': 'true' }, '?'), '게임 설명'),
-        h('button', { class: 'home-stage', type: 'button', onclick: function () { openStageGuide(stage); } }, stage.name, ' ▾')),
-      heading,
-      h('p', { class: 'home-tagline' }, h('span', null, '문제를 풀수록 마을이 자라고,'), h('span', null, '틀린 문제를 고칠수록 단단해져요.')),
-      h('div', { class: 'home-preview' },
-        h('div', { class: 'home-buddy', role: 'img', 'aria-label': buddy.name }, UI.character(buddy.key, 'happy')),
-        h('div', { class: 'home-building' }, art(building), h('b', null, stage.step + '단계 · ' + stage.name))),
+    frag.appendChild(h('section', { class: 'title-screen hero-style' },
+      // 게임 설명 버튼: 그림과 겹치지 않게 그림 바깥 오른쪽 위
+      h('div', { class: 'title-top' }, h('button', { class: 'help-btn title-help', type: 'button', onclick: openAbout }, h('span', { 'aria-hidden': 'true' }, '?'), '게임 설명')),
+      scene,
+      h('span', { class: 'title-pill' }, '보안 지킴이 되기'),
+      h('p', { class: 'tagline' }, '문제를 풀수록 마을이 자라고, 틀린 문제를 고칠수록 단단해져요'),
       started
-        ? h('div', { class: 'home-actions' },
-            h('button', { class: 'btn lemon big', type: 'button', onclick: function () { go('town'); } }, '이어하기'),
+        ? h('div', { class: 'title-actions' },
+            h('button', { class: 'btn lemon big', type: 'button', 'data-autofocus': true, onclick: function () { go('town'); } }, '이어하기'),
+            h('p', { class: 'title-sub' }, townTitle(town) + ' · ' + Town.stage(town).name + ' · 연속 ' + town.streak + '일'),
+            // 다른 사람이 한 번 해 보거나, 처음부터 다시 하고 싶을 때: 캐릭터와 이름부터 다시 고른다
             h('button', { class: 'title-link', type: 'button', onclick: function () {
-              confirmNewTown();
-            } }, '처음부터 새로 시작'))
-        : h('form', { class: 'home-actions', onsubmit: function (e) {
-            e.preventDefault();
-            var owner = name.value.trim();
-            if (!owner) { name.setCustomValidity('마을 이름을 입력해 주세요.'); name.reportValidity(); return; }
-            state.onboardName = owner;
-            state.editing = false;
-            go('onboard');
-          } },
-            h('label', { class: 'field', for: 'home-owner' }, '마을 이름',
-              h('span', { class: 'name-group' }, name, h('span', { class: 'name-suffix', id: 'home-suffix' }, TOWN_SUFFIX))),
-            h('button', { class: 'btn lemon big', type: 'submit' }, '지킴이 고르기'),
-            h('button', { class: 'title-link', type: 'button', onclick: function () { state.focusSave = true; go('settings'); } }, '다른 기기 마을 불러오기')),
-      h('p', { class: 'save-note' }, '이 브라우저에만 저장돼요. 로그인 없이 이용할 수 있고, 다른 기기로 옮기려면 설정의 옮기기 코드를 사용해 주세요.'),
-      creditLine()));
+              if (!window.confirm('처음부터 새로 시작할까요?\n지금 마을, 오답 노트, 내가 추가한 문제가 지워지고 캐릭터와 이름을 다시 골라요.\n(플레이 기록과 설정은 남아요)')) return;
+              Store.resetGame();
+              state.session = null; state.raid = null; state.result = null; state.editing = false;
+              state.onboardChar = 'guard'; state.onboardName = '';
+              go('onboard');
+            } }, '처음부터 새로 시작 (캐릭터·이름 다시 고르기)'))
+        : h('div', { class: 'title-actions' },
+            h('button', { class: 'btn lemon big', type: 'button', 'data-autofocus': true, onclick: function () { state.editing = false; go('onboard'); } }, '시작하기'),
+            h('p', { class: 'title-sub' }, '지킴이와 함께 첫 마을을 만들어요'),
+            // 다른 기기에서 하던 마을이 있으면 새로 만들지 않고 코드로 바로 불러온다
+            h('button', { class: 'title-link', type: 'button', onclick: function () { state.focusSave = true; go('settings'); } }, '다른 기기 마을 불러오기 (옮기기 코드)'))));
+    frag.firstChild.appendChild(h('p', { class: 'save-note' }, '💾 이 브라우저에만 저장돼요 · 로그인 없음 · 다른 기기는 설정의 옮기기 코드로'));
+    frag.firstChild.appendChild(creditLine());   // 만든 사람 표기도 같은 흐름 안에 (간격이 들쭉날쭉하지 않게)
     return frag;
   }
 
@@ -943,7 +927,12 @@
           window.location.reload();
         } }, '저장 복구 테스트'),
         h('button', { class: 'btn outline danger-btn', type: 'button', onclick: function () {
-          confirmNewTown();
+          if (!window.confirm('새 게임을 시작할까요?\n마을, 건물, 오답 노트, 내가 추가한 문제가 모두 지워지고 되돌릴 수 없어요.\n(플레이 기록과 설정은 남아요)')) return;
+          Store.resetGame();
+          state.session = null; state.raid = null; state.result = null; state.editing = false;
+          state.onboardChar = 'guard'; state.onboardName = '';
+          go('onboard');
+          UI.toast('새 게임을 시작해요 · 캐릭터와 이름부터 골라요');
         } }, '새 게임 시작 (데이터 초기화)'))));
 
     frag.appendChild(h('div', { class: 'btn-row' },
@@ -1045,7 +1034,17 @@
 
     var frag = document.createDocumentFragment();
     // 단계 이름 옆 아이콘을 누르면 5단계 안내가 펼쳐진다
-    var stageInfo = stageGuide(stage, 'stage-info', !state.showStages);
+    var stageInfo = h('section', { class: 'card stage-info', id: 'stage-info', hidden: !state.showStages },
+      h('p', { class: 'stage-lead' }, Town.STAGES.map(function (s) { return s.name; }).join(' → ') + ', ' + Town.STAGES.length + '단계로 자라요.'),
+      h('ol', { class: 'stage-list' }, Town.STAGES.map(function (s) {
+        var n = s.need;
+        var cond = !n ? '시작' : ['레벨 합계 ' + n.level].concat(
+          n.raidWins ? ['습격 방어 ' + n.raidWins + '회'] : [], n.streak ? ['연속 공부 ' + n.streak + '일'] : [], n.shield ? ['방패 ' + n.shield] : []).join(' + ');
+        return h('li', { class: s.step === stage.step ? 'now' : s.step < stage.step ? 'past' : '' },
+          stageIcon(s.step, 'stage-emoji'),
+          h('span', null, h('b', null, s.step + '. ' + s.name + (s.step === stage.step ? ' · 지금' : '')), h('span', { class: 'muted' }, cond + ' · 건물 ' + s.slots + '칸')));
+      })),
+      h('p', { class: 'muted' }, '방패(보안 점수)가 기준보다 ' + Town.SHIELD_GRACE + ' 넘게 떨어지면 단계가 내려가요. 꾸준히 공부해서 마을을 지켜요!'));
     frag.appendChild(h('div', { class: 'topbar' },
       h('button', { class: 'stage-btn', type: 'button', 'aria-expanded': String(!!state.showStages), 'aria-controls': 'stage-info',
         onclick: function () { state.showStages = !state.showStages; stageInfo.hidden = !state.showStages; this.setAttribute('aria-expanded', String(state.showStages)); } },
@@ -1122,10 +1121,23 @@
         h('span', { class: 'meta' }, s.name + ' · ' + (occupied ? '점거됨' : unbuilt ? '공사 전' : 'Lv' + b.level)),
         brickDots(town, s.name)));
     });
-    appendSubjectSlot(grid, stage, built.length);
+    // 지금 단계 자리 중 빈 곳 → 분야를 추가하면 지어진다
+    for (var e = built.length; e < stage.slots; e++) {
+      grid.appendChild(h('button', { class: 'tile locked', type: 'button', onclick: function () { state.manageSubjects = true; go('note'); } },
+        h('span', { class: 'plus', 'aria-hidden': 'true' }, '+'), h('span', null, '빈 땅'), h('span', null, '분야를 추가해요')));
+    }
+    // 다음 단계에서 열리는 자리
+    var locked = stage.nextSlots - stage.slots;
+    var waiting = Town.subjects().slice(stage.slots);
+    for (var l = 0; l < locked; l++) {
+      var next = waiting[l];
+      grid.appendChild(h('div', { class: 'tile locked' }, art('lock'),
+        next ? h('span', null, next.name) : null, h('span', null, stage.next + '에서 열림')));
+    }
     frag.appendChild(grid);
-    var waiting = Town.subjects().length - built.length;
-    if (waiting > 0) frag.appendChild(h('p', { class: 'grid-note' }, '대기 중인 분야 ' + waiting + '개는 마을이 성장하면 열려요.'));
+    if (waiting.length > locked) {
+      frag.appendChild(h('p', { class: 'grid-note' }, '분야 ' + (waiting.length - locked) + '개가 더 기다리고 있어요. 마을이 자라면 지어져요.'));
+    }
 
     // 오늘 할 일
     var vulnCount = all.filter(function (q) { return q.vulnerable; }).length;
@@ -1339,20 +1351,9 @@
     }
     var questions = Quiz.buildSession(opts);
     if (!questions.length) { UI.toast(opts.onlyWrong ? '다시 풀 문제가 없어요' : '이 분야에는 아직 문제가 없어요. 오답 노트에서 문제를 추가해 주세요'); return; }
-    playCheck(opts, questions);
-  }
-
-  function playCheck(opts, questions) {
     state.session = { opts: opts, questions: questions, index: 0, correct: 0, fast: 0, coins: 0, score: 0, events: [],
       answered: null, startedAt: Date.now(), beganAt: Date.now(), bonusSeconds: settings().bonusSeconds };
     go('check');
-  }
-
-  function restartCheckButton(session) {
-    return h('button', { class: 'restart-btn', type: 'button', onclick: function () {
-      confirmRestart('이번 퀴즈를 다시 풀까요?', '지금까지 얻은 벽돌과 점수는 그대로 쌓여 있어요.', '첫 문제로 돌아가기',
-        function () { playCheck(session.opts, session.questions); });
-    } }, '↺ 처음부터 다시');
   }
 
   function renderCheck() {
@@ -1365,7 +1366,7 @@
     var pill = h('span', { class: 'pill timer-pill' }, art('timer'), h('span', null, s.bonusSeconds + '초 보너스'));
     var label = s.opts.onlyWrong ? '오답 다시 풀기' : s.opts.subject ? s.opts.subject + ' 점검' : s.opts.subjects ? '고른 분야 ' + s.opts.subjects.length + '개 점검' : '마을 점검';
     frag.appendChild(header(label + ' 중', '점검 ' + (s.index + 1) + ' / ' + total, pill));
-    if (s.pausedAt) { frag.appendChild(pausedCard(restartCheckButton(s))); return frag; }
+    if (s.pausedAt) { frag.appendChild(pausedCard()); return frag; }
     frag.appendChild(h('div', { class: 'bar', style: { marginTop: '-6px', marginBottom: '6px' } },
       h('span', { style: { width: ((s.index + (s.answered ? 1 : 0)) / total * 100) + '%' } })));
     // 지금 상태: 맞힌 수와 통과 기준, 조작 방법
@@ -1427,7 +1428,10 @@
     }
     frag.appendChild(h('div', { class: 'play-actions' },
       s.answered ? null : pauseButton(),
-      restartCheckButton(s)));
+      h('button', { class: 'restart-btn', type: 'button', onclick: function () {
+        if (!window.confirm('이번 판을 처음부터 다시 할까요? (지금까지 쌓은 벽돌과 점수는 그대로예요)')) return;
+        startCheck(s.opts);
+      } }, '↺ 처음부터 다시')));
     return frag;
   }
 
@@ -1727,30 +1731,6 @@
 
   /* ---------- 상점 구매 팝업: ① 살까요? → ② 구매 완료 (코인이 줄고 아이템이 톡) ---------- */
   var SHOP_ART = { shield: 'shieldBig', time: 'timer' };
-  function confirmNewTown() {
-    confirmRestart('마을을 새로 시작할까요?', '현재 마을, 오답 노트, 추가한 문제가 삭제돼요. 플레이 기록과 설정은 남아요.', '새 마을 만들기', function () {
-      Store.resetGame();
-      state.session = null; state.raid = null; state.result = null; state.editing = false;
-      state.onboardChar = 'cat'; state.onboardName = '';
-      state.noteSubject = null;
-      go('title');
-      document.getElementById('home-owner').focus();
-    });
-  }
-
-  function confirmRestart(title, message, label, action) {
-    var dialog = h('dialog', { class: 'modal-card restart-dialog', 'aria-labelledby': 'restart-title', 'aria-describedby': 'restart-message' },
-      UI.character(Store.loadTown().character || 'cat', 'happy', 'restart-buddy'),
-      h('h2', { id: 'restart-title' }, title),
-      h('p', { id: 'restart-message' }, message),
-      h('div', { class: 'btn-row' },
-        h('button', { class: 'btn outline', type: 'button', autofocus: true, onclick: function () { dialog.close(); } }, '취소'),
-        h('button', { class: 'btn lemon', type: 'button', onclick: function () { dialog.close(); dialog.remove(); action(); } }, label)));
-    dialog.addEventListener('close', function () { dialog.remove(); });
-    document.body.appendChild(dialog);
-    dialog.showModal();
-  }
-
   function closeModal() {
     var m = document.querySelector('.modal-back');
     if (m) m.remove();
@@ -2057,7 +2037,7 @@
     frag.appendChild(h('div', { class: 'row raid-meta muted-dark' },
       h('span', null, '문제 ' + (r.index + 1) + ' / ' + total),
       h('span', null, '막아낸 공격 ' + r.blocked + ' · ' + r.need + '개 이상 성공')));
-    frag.appendChild(h('div', { class: 'raid-scene' + (r.feedback ? (r.feedback.ok ? ' blocked' : '') : ' attacking'), 'aria-hidden': 'true' },
+    frag.appendChild(h('div', { class: 'raid-scene', 'aria-hidden': 'true' },
       h('div', { class: 'art' }, art('wall')), h('div', { class: 'art' }, art('shieldSmall')), h('div', { class: 'art hk' }, art('hackers'))));
 
     var input = h('input', { class: 'input', id: 'raid-answer', autocomplete: 'off', placeholder: '용어를 입력하고 Enter', disabled: !!r.feedback, 'data-autofocus': !r.feedback });
@@ -2075,8 +2055,9 @@
     }
     frag.appendChild(h('div', { class: 'play-actions' },
       r.feedback ? null : pauseButton(),
-      r.practice && !r.feedback ? h('button', { class: 'restart-btn on-raid', type: 'button', onclick: function () {
-        confirmRestart('연습 습격을 다시 할까요?', '새 문제와 제한 시간으로 연습을 시작해요.', '다시 시작', function () { startRaid(true); });
+      r.practice ? h('button', { class: 'restart-btn on-raid', type: 'button', onclick: function () {
+        if (!window.confirm('연습 습격을 처음부터 다시 할까요?')) return;
+        state.raid = null; startRaid(true);
       } }, '↺ 처음부터 다시') : null));
 
     var tick = function () {
@@ -2113,8 +2094,6 @@
   function finishRaid() {
     var r = state.raid;
     if (!r) return;
-    var restart = document.querySelector('.restart-dialog[open]');
-    if (restart) restart.close();
     var win = r.blocked >= r.need;
     var timedOut = r.index < r.cards.length;   // 문제를 다 풀기 전에 시간이 끝났다
     var result = { practice: r.practice, gang: r.gang, win: win, blocked: r.blocked, total: r.cards.length, need: r.need, rewards: [], timedOut: timedOut };
@@ -2205,11 +2184,11 @@
   function pauseButton() {
     return h('button', { class: 'pause-btn', type: 'button', 'aria-label': '일시정지 (P)', onclick: pause }, '⏸ 일시정지');
   }
-  function pausedCard(restart) {
+  function pausedCard() {
     return h('section', { class: 'card paused-card', role: 'status' },
       h('h2', { class: 'card-title' }, '일시정지 중'),
       h('p', { class: 'muted' }, '시간이 멈춰 있어요. 계속하면 멈춘 시점부터 이어져요.'),
-      h('button', { class: 'btn', type: 'button', 'data-autofocus': true, onclick: resume }, '계속하기 (Enter / P)'), restart);
+      h('button', { class: 'btn', type: 'button', 'data-autofocus': true, onclick: resume }, '계속하기 (Enter / P)'));
   }
   // 다른 창·탭으로 가면 자동으로 멈춘다 (돌아왔을 때 시간이 다 지나 실패하지 않게)
   document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); });
@@ -2218,7 +2197,7 @@
   /* ---------- 키보드 ---------- */
   // 점검: 숫자키 1~4로 보기 고르기 (Enter는 포커스된 버튼·입력창이 처리한다)
   document.addEventListener('keydown', function (e) {
-    if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('.restart-dialog[open]')) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
     var tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
     var p = playing();
