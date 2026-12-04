@@ -708,10 +708,10 @@
 
     var frag = document.createDocumentFragment();
     frag.appendChild(h('section', { class: 'title-screen hero-style sign-preview' },
-      // 게임 설명 버튼: 그림과 겹치지 않게 그림 바깥 오른쪽 위
       h('div', { class: 'title-sign-band' }, sign),
-      h('div', { class: 'title-top' }, h('button', { class: 'help-btn title-help', type: 'button', onclick: openAbout }, h('span', { 'aria-hidden': 'true' }, '?'), '게임 설명')),
-      scene,
+      h('div', { class: 'title-scene-wrap' },
+        h('button', { class: 'help-btn title-help', type: 'button', onclick: openAbout }, h('span', { 'aria-hidden': 'true' }, '?'), '게임 설명'),
+        scene),
       card,
       started
         ? h('button', { class: 'title-link title-secondary', type: 'button', onclick: function () {
