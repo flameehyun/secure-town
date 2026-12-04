@@ -2946,13 +2946,25 @@ body.theme-cyber { --dialog-accent: #9fd3ff; --dialog-edge: #3b7fc4; --dialog-in
   border-color: var(--line);
 }
 .pause-dialog::backdrop { background: rgba(14, 19, 31, .72); }
-.pause-dialog .btn-row { display: grid; }
-.pause-dialog .restart-btn { min-height: 42px; }
+.pause-dialog .btn-row { display: grid; gap: 10px; }
+.pause-dialog .btn-row.has-restart { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pause-dialog .btn-row .btn {
+  width: 100%; min-height: 46px; padding: 8px 6px; margin: 0;
+  border-radius: 13px; font-size: 14px; line-height: 1.25; text-decoration: none;
+  white-space: nowrap;
+}
+.pause-dialog #pause-message { word-break: keep-all; }
+.pause-dialog .pause-keys { margin: 14px 0 0; font-size: 12px; }
+.pause-dialog .pause-keys kbd { font: inherit; font-weight: 700; }
+.pause-raid .pause-keys.muted { color: #cdc9d9; }
 .pause-check .pause-continue, .restart-check .restart-accept, .restart-check .btn.outline {
   color: var(--dialog-ink); background: var(--dialog-accent);
   border-color: var(--dialog-edge); box-shadow: 0 4px 0 var(--dialog-edge);
 }
-.pause-check .restart-btn { color: var(--dialog-ink); }
+.pause-check .pause-restart {
+  color: var(--dialog-ink); background: var(--paper);
+  border-color: var(--dialog-edge); box-shadow: 0 4px 0 var(--dialog-edge);
+}
 .raid-mode .screen:has(.pause-raid) > .head { visibility: hidden; }
 .pause-raid, .restart-raid {
   color: #ede9f2; background: #282c3b; border-color: #696e81; box-shadow: 0 5px 0 #141824;

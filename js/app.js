@@ -2317,11 +2317,16 @@
     return h('button', { class: 'pause-btn', type: 'button', 'aria-label': '일시정지 (P)', onclick: pause }, '⏸ 일시정지');
   }
   function pausedDialog(restart, mode) {
+    if (restart) {
+      restart.classList.add('btn', 'pause-restart');
+      restart.textContent = '처음부터 다시';
+    }
     var dialog = h('dialog', { class: 'modal-card pause-dialog pause-' + mode, 'aria-labelledby': 'pause-title', 'aria-describedby': 'pause-message' },
       h('h2', { id: 'pause-title' }, '일시정지 중'),
       h('p', { id: 'pause-message' }, '시간이 멈춰 있어요. 계속하면 멈춘 시점부터 이어져요.'),
-      h('div', { class: 'btn-row' },
-        h('button', { class: 'btn pause-continue', type: 'button', autofocus: true, onclick: resume }, '계속하기 (Enter / P)'), restart));
+      h('div', { class: 'btn-row' + (restart ? ' has-restart' : '') },
+        h('button', { class: 'btn pause-continue', type: 'button', autofocus: true, onclick: resume }, '계속하기'), restart),
+      h('p', { class: 'pause-keys muted' }, h('kbd', null, 'Enter'), ' 또는 ', h('kbd', null, 'P'), '로 계속하기'));
     dialog.addEventListener('cancel', function (event) { event.preventDefault(); resume(); });
     return dialog;
   }
