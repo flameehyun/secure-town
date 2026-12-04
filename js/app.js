@@ -645,13 +645,12 @@
     var town = Store.loadTown();
     var started = !!town.character;
     // 마을 입구 팻말: 그림이 화면 위쪽을 가득 채우고, 이름은 하늘에 매달린 나무 팻말에
-    var preview = new URLSearchParams(location.search).get('layout') === 'sign-up';
     var sign = h('div', { class: 'hero-sign' },
         h('span', { class: 'sign-rope', 'aria-hidden': 'true' }, h('i'), h('i')),
         h('div', { class: 'sign-board' },
           h('p', { class: 'eyebrow' }, '보안·IT 공부 마을 키우기'),
           h('h1', { class: 'logo' }, '시큐어 타운')));
-    var scene = h('div', { class: 'title-scene title-hero' }, art('scene', 'scene-bg'), preview ? null : sign,
+    var scene = h('div', { class: 'title-scene title-hero' }, art('scene', 'scene-bg'),
       h('div', { class: 'scene-chars' },
         UI.CHARACTERS.map(function (c) { return UI.character(c.key, 'happy', 'scene-char'); })));
 
@@ -677,10 +676,10 @@
             playButton));
 
     var frag = document.createDocumentFragment();
-    frag.appendChild(h('section', { class: 'title-screen hero-style' + (preview ? ' sign-preview' : '') },
+    frag.appendChild(h('section', { class: 'title-screen hero-style sign-preview' },
       // 게임 설명 버튼: 그림과 겹치지 않게 그림 바깥 오른쪽 위
+      h('div', { class: 'title-sign-band' }, sign),
       h('div', { class: 'title-top' }, h('button', { class: 'help-btn title-help', type: 'button', onclick: openAbout }, h('span', { 'aria-hidden': 'true' }, '?'), '게임 설명')),
-      preview ? h('div', { class: 'title-sign-band' }, sign) : null,
       scene,
       card,
       started

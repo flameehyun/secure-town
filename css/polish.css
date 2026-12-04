@@ -39,7 +39,9 @@
   box-shadow: none;
 }
 .btn.outline.subject-manage-link:hover, .btn.outline.subject-manage-link:focus-visible { background: var(--paper); }
-.sign-preview .title-top { margin-bottom: 14px; }
+body.no-tabs .screen:has(> .sign-preview) { padding-top: 0; }
+.sign-preview .title-sign-band { padding-bottom: 8px; }
+.sign-preview .title-top { margin: 0 2px 10px; }
 @media (max-width: 380px) {
   .check-lobby-rules li, .check-lobby-language { grid-template-columns: 4.7em minmax(0, 1fr); gap: 8px; }
 }
