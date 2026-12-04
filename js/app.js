@@ -487,7 +487,7 @@
         h('b', { class: 'w-name' }, townTitle(town)),
         // 오른쪽 정렬: 단계 + 불·방패·코인
         h('span', { class: 'w-right' },
-          h('span', { class: 'w-stage', title: stage.step + '단계' }, stageIcon(stage.step, 'w-stage-icon'), stage.name),
+          stagePreview(stage),
           h('span', { class: 'w-stats' }, statPill('streak', town, 'right'), statPill('shield', town, 'right'), statPill('coin', town, 'right')))));
     }
 
@@ -606,6 +606,23 @@
   }
 
   // 단계 아이콘: 1~4단계는 이모티콘, 시큐어 시티는 방패와 성채를 합친 전용 그림
+  function stagePreview(stage) {
+    var buildings = ['작은 집', '읍내 회관', '신도시 청사', '스마트 관제센터', '시큐어 시티 성채'];
+    var tooltip = h('span', { class: 'stage-tooltip', id: 'stage-tooltip', role: 'tooltip' },
+      h('span', { class: 'stage-tooltip-panel' },
+        h('strong', null, '단계별 내 집'),
+        h('span', { class: 'stage-tooltip-row', role: 'list' }, Town.STAGES.map(function (entry, index) {
+          var active = entry.step === stage.step;
+          return h('span', { class: 'stage-tooltip-item', role: 'listitem', 'aria-current': active ? 'step' : null },
+            art('estate' + entry.step),
+            h('b', null, entry.name),
+            h('small', null, buildings[index]),
+            active ? h('span', { class: 'stage-tooltip-current' }, '현재') : null);
+        }))));
+    return h('span', { class: 'w-stage w-stage-preview', tabindex: 0, 'aria-describedby': 'stage-tooltip' },
+      stageIcon(stage.step, 'w-stage-icon'), stage.name, tooltip);
+  }
+
   function stageIcon(step, cls) {
     var emoji = STAGE_EMOJI[step - 1];
     return h('span', { class: cls, 'aria-hidden': 'true' }, emoji || art('fortress', 'fortress-icon'));
