@@ -184,13 +184,17 @@ body:is(.theme-sky, .theme-sunset, .theme-blossom, .theme-mint):not(.raid-mode):
 
 .note-mastery { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .3em; color: var(--sage-text, #514c3f); font-size: .78rem; }
 .note-mastery .stars { white-space: nowrap; }
-.note-item .note-favorite[aria-pressed="false"] {
-  display: inline-grid; place-items: center; border-radius: 50%;
-  padding: 0; inline-size: 40px; min-inline-size: 40px; block-size: 40px;
-  color: #53695d; background: #ebf0ed; border: 1px solid #d8e2dc; box-shadow: none;
+.note-item .note-favorite,
+.note-item .note-favorite:is(:hover, :active, :focus-visible, [aria-pressed="true"]) {
+  display: inline-grid; place-items: center; padding: 0;
+  inline-size: 44px; min-inline-size: 44px; block-size: 44px;
+  color: #f5ba31; background: transparent; border: 0; box-shadow: none;
 }
-.note-item .note-favorite[aria-pressed="false"] > span { font-size: 17px; line-height: 1; }
-.note-item .note-favorite[aria-pressed="false"]:hover { background: #dbeae0; color: #395647; }
+.note-item .note-favorite::before,
+.note-item .note-favorite::after { content: none; }
+.note-item .note-favorite > span { font-size: 25px; line-height: 1; }
+.note-item .note-favorite[aria-pressed="false"] > span { color: #858b89; filter: grayscale(1) brightness(.72); }
+.note-item .note-favorite:focus-visible > span { outline: 2px solid var(--sage-deep); outline-offset: 2px; border-radius: 4px; }
 
 /* Keep the settings control clear of the first town card. */
 .screen .topbar:has(.settings-btn) { margin-bottom: 14px; }

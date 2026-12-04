@@ -1395,7 +1395,7 @@
               if (focus) focus.focus();
               else screen.querySelector('.note-views [aria-pressed="true"]').focus();
               UI.toast(saved ? '즐겨찾기에 추가했어요' : '즐겨찾기에서 뺐어요');
-            } }, h('span', { 'aria-hidden': 'true' }, '★'))),
+            } }, h('span', { 'aria-hidden': 'true' }, '⭐'))),
         h('div', null, q.desc),
         questionCode(q),
         q.explain ? h('p', { class: 'muted' }, q.explain) : null,
