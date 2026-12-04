@@ -674,7 +674,7 @@
             });
           } }, '처음부터 새로 시작 (캐릭터·이름 다시 고르기)')
         : h('button', { class: 'title-link title-secondary', type: 'button', onclick: function () { state.focusSave = true; go('settings'); } }, '다른 기기 마을 불러오기 (옮기기 코드)'),
-      h('p', { class: 'save-note' }, '이 브라우저에만 저장돼요. 로그인 없이 이용할 수 있고, 다른 기기로 옮기려면 설정의 옮기기 코드를 사용해 주세요.')));
+      h('p', { class: 'save-note' }, '이 브라우저에만 저장돼요. 로그인 없이 이용할 수 있고,', h('br'), '다른 기기로 옮기려면 설정의 옮기기 코드를 사용해 주세요.')));
     frag.firstChild.appendChild(creditLine());   // 만든 사람 표기도 같은 흐름 안에 (간격이 들쭉날쭉하지 않게)
     return frag;
   }
