@@ -520,14 +520,6 @@
           h('span', { class: 'w-meta' }, (b.level === 0 ? '공사 전' : 'Lv' + b.level) + ' · ' + s.name),
           brickDots(town, s.name)));
       });
-      // 건물 뒤에 빈 칸 하나만: 기본 5개 + 빈 칸 1 = 6칸(3줄)이 화면 가운데, 분야가 늘면 위로 쌓인다
-      var free = stage.slots - built.length;
-      if (free > 0 && tierAt(built.length)) row.appendChild(tierLine(tierAt(built.length)));   // 새 단계에서 막 열린 빈 자리 앞에도 구분선
-      if (free === 0 && stage.next) {
-        row.appendChild(h('div', { class: 'w-plot locked' }, '🔒', h('span', null, stage.next + '에서 ' + (stage.nextSlots - stage.slots) + '칸 더')));
-      }
-      row.appendChild(h('button', { type: 'button', class: 'w-plot', onclick: function () { state.manageSubjects = true; go('note'); } },
-        h('span', { class: 'plot-plus', 'aria-hidden': 'true' }, '+'), '분야 추가', free > 0 ? h('span', null, '빈 땅 ' + free + '칸') : null));
       var waiting = subjects.slice(stage.slots);
       if (waiting.length) {
         row.appendChild(h('div', { class: 'w-tier' }, h('span', null, '추가 학습 분야')));
@@ -546,6 +538,11 @@
             h('b', null, s.name),
             h('span', { class: 'w-meta' }, hasQuestions ? '점검 시작' : '문제 추가')));
         });
+      }
+      // 2열에서 홀수로 끝날 때만 옆에 다음 분야를 추가할 칸을 둔다.
+      if (subjects.length % 2 === 1) {
+        row.appendChild(h('button', { type: 'button', class: 'w-plot', onclick: function () { state.manageSubjects = true; go('note'); } },
+          h('span', { class: 'plot-plus', 'aria-hidden': 'true' }, '+'), '분야 추가'));
       }
       world.appendChild(row);
       row.scrollTop = buildingsScroll;
