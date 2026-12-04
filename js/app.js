@@ -538,6 +538,8 @@
         h('span', { class: 'w-guard' + (night ? ' armed' : '') + (re ? ' react-' + re.type : '') },
           re ? h('span', { class: 'bubble w-bubble react-line' }, re.text) : speechBubble(town, night, 'w-bubble'),
           UI.character(town.character, re ? re.mood : 'happy', 'w-char'),
+          state.tab === 'title' ? h('span', { class: 'w-guard-stage', role: 'img', 'aria-label': stage.name, title: stage.name },
+            stageIcon(stage.step, 'w-guard-stage-icon')) : null,
           re ? reactDeco(re.type) : null,
           night ? art('shieldSmall', 'w-held-shield') : null),
         night ? h('span', { class: 'w-hackers' }, art('hackers')) : null));

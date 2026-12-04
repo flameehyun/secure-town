@@ -1159,6 +1159,13 @@ html { scroll-padding-bottom: 80px; }
 /* 습격 중: 지킴이가 방패를 든다 */
 @media (min-width: 1000px) {
   .w-guard { position: relative; display: inline-block; z-index: 1; }
+  .w-guard-stage {
+    position: absolute; left: calc(100% - 6px); bottom: 12px;
+    display: grid; place-items: center; width: 42px; height: 42px;
+    border-radius: 50%; background: var(--paper); border: 2px solid var(--line);
+    color: var(--ink); font-size: 23px; line-height: 1;
+  }
+  .w-guard-stage svg { display: block; width: 26px; height: 26px; }
   .w-held-shield { position: absolute; right: -14px; bottom: 10px; width: 56px; height: 62px; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .25)); animation: shield-up .4s ease-out 1; }
   @keyframes shield-up { from { transform: translateY(16px) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
 }
