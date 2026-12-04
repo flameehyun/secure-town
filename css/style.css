@@ -3040,3 +3040,14 @@ body.theme-cyber { --dialog-accent: #9fd3ff; --dialog-edge: #3b7fc4; --dialog-in
 .sign-preview .sign-board .eyebrow { font-size: clamp(10px, 2.05cqw, 14px); }
 .about-copy, .about-line { display: block; }
 .about-line { word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
+
+/* 확인창에서 취소와 재시작 버튼을 색으로 구분한다. */
+.restart-check .btn.outline, .restart-raid .btn.outline {
+  color: #494261; background: #f3effa;
+  border-color: #a99bc6; box-shadow: 0 4px 0 #83749e;
+}
+.restart-check .restart-accept {
+  color: var(--dialog-ink); background: var(--dialog-accent);
+  border-color: var(--dialog-edge); box-shadow: 0 4px 0 var(--dialog-edge);
+}
+.restart-raid .restart-dialog-icon { color: #594427; }
