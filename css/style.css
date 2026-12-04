@@ -3029,6 +3029,14 @@ body.theme-cyber { --dialog-accent: #9fd3ff; --dialog-edge: #3b7fc4; --dialog-in
 }
 @media (min-width: 1380px) and (min-height: 900px) {
   .sign-preview .title-hero { aspect-ratio: 1.72 !important; }
-  .sign-preview .sign-board .logo { font-size: clamp(36px, 2.8vw, 48px); }
   .sign-preview .title-start-card { padding-block: 34px 21px; }
 }
+
+/* 홈 간판 시안은 게임 패널 안쪽 폭을 기준으로 크기를 맞춘다. */
+.title-sign-band { container-type: inline-size; }
+.sign-preview .hero-sign { width: clamp(180px, 64cqw, 420px); max-width: 100%; }
+.sign-preview .sign-board { width: 100%; box-sizing: border-box; }
+.sign-preview .sign-board .logo { font-size: clamp(27px, 8.4cqw, 54px); }
+.sign-preview .sign-board .eyebrow { font-size: clamp(10px, 2.05cqw, 14px); }
+.about-copy, .about-line { display: block; }
+.about-line { word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }

@@ -730,25 +730,34 @@
       return h('details', { class: 'card about fold' + (cls ? ' ' + cls : '') },
         h('summary', null, h('span', { class: 'about-head' }, h('span', { class: 'about-ic', 'aria-hidden': 'true' }, ICON[title] || '📘'), title)), children);
     };
-    frag.appendChild(fold('이렇게 놀아요', null,
-      h('ol', { class: 'steps' },
-        h('li', null, h('b', null, '점검하기'), '한 판 10문제를 풀어요. 네트워크·클라우드·데이터베이스(SQLD 포함)·정보보안·리눅스·프로그래밍 언어 기본 문제 ' + window.BANK.length + '개가 들어 있고, 몇 판이든 할 수 있어요.'),
-        h('li', null, h('b', null, '마을 보기'), '맞힌 만큼 그 분야 건물에 벽돌이 쌓여 건물이 자라요. 틀리면 그 건물에 금(취약점)이 가요.'),
-        h('li', null, h('b', null, '오답 노트'), '틀린 문제는 오답 노트에 자동으로 쌓여요. 다시 풀어서 맞히면 패치 완료! 내가 공부한 개념을 문제로 추가할 수도 있어요.'),
-        h('li', null, h('b', null, '해커 습격'), '건물을 4개 지으면 해커가 처음 찾아오고, 읍내부터는 언제 올지 몰라요(늦어도 7일 안). 코인으로 산 아이템으로 대비하세요. 연습 습격은 언제든 할 수 있어요.'))));
+    function aboutLines(lines) {
+      return h('span', { class: 'about-copy' }, lines.map(function (line) {
+        return h('span', { class: 'about-line' }, line);
+      }));
+    }
+    var steps = [
+      ['점검하기', '원하는 분야를 골라 한 판에 10문제씩 풀어요.', 'SQLD를 포함한 기본 문제 ' + window.BANK.length + '개를 만날 수 있어요.'],
+      ['마을 키우기', '문제를 맞히면 해당 분야 건물에 벽돌이 쌓여요.', '틀리면 건물에 금이 가고, 다시 맞히면 고쳐져요.'],
+      ['오답 복습하기', '틀린 문제는 오답 노트에 자동으로 모여요.', '별표를 눌러 저장하거나 내 문제를 추가할 수 있어요.'],
+      ['해커 막기', '건물이 4개 완공되면 첫 습격이 찾아와요.', '읍내부터는 최대 7일 안에 다시 습격이 와요.', '연습 습격은 언제든 해볼 수 있어요.']
+    ];
+    frag.appendChild(fold('이렇게 놀아요', null, h('ol', { class: 'steps' }, steps.map(function (item) {
+      return h('li', null, h('b', null, item[0]), aboutLines(item.slice(1)));
+    }))));
 
-    var rule = function (color, mark, title, text) {
-      return h('li', null, h('span', { class: 'ic', style: { background: color }, 'aria-hidden': 'true' }, mark), h('span', null, h('b', null, title), text));
-    };
-    frag.appendChild(fold('마을 규칙', null,
-      h('ul', { class: 'rules' },
-        rule('#D98E5B', '▤', '벽돌과 레벨', '건물은 공사 전으로 시작해서 첫 벽돌을 쌓으면 완공(Lv1)돼요. 그 뒤로 벽돌 5장마다 1레벨씩 올라가고, 최고 레벨은 5예요.'),
-        rule('#F2994A', '!', '취약점', '틀린 문제가 남아 있는 건물은 패치하기 전까지 레벨업이 멈춰요.'),
-        rule('#6B4F3A', '★', '숙련도 별', '맞힐 때마다 별이 하나씩 늘고(최대 3개), 틀리면 0개가 돼요. 별이 적은 문제가 먼저 나와요.'),
-        rule('#E07B39', '🔥', '콤보와 매일 가속', '한 판 안에서 3연속 정답이면 코인 +2, 5연속이면 +5, 전부 맞히면 방패 +' + PERFECT_SHIELD + '. 매일 이어서 풀면 연속 3일부터 정답 벽돌이 2장, 7일부터 3장이 돼서 마을이 더 빨리 자라요.'),
-        rule('#D9A93A', '●', '코인과 상점', '정답이면 2코인, 빨리 맞히면 5코인이에요. 코인으로 습격 아이템(방어 방패·시간 연장)을 살 수 있어요.'),
-        rule('#F2994A', '☠', '해커 습격', '제한 시간 안에 직접 입력 문제(최대 10개)를 절반 이상 맞히면 방어 성공! 해커는 내가 틀렸던 문제와 어려운 문제를 노려요. 실패하면 금 간 건물 1곳이 점거되고, 그 분야 점검에서 한 문제를 맞히면 되찾아요.'),
-        rule('#3D7A2C', '⌨', '키보드로 하기', '점검은 숫자키 1~4로 답을 고르고 Enter나 버튼으로 넘어가요. 습격은 답을 직접 입력한 뒤 Enter를 눌러요. 버튼 사이는 Tab으로 이동해요.'))));
+    var rules = [
+      ['#D98E5B', '▤', '벽돌과 레벨', '첫 벽돌을 쌓으면 건물이 1레벨로 완공돼요.', '이후 벽돌 5장마다 1레벨씩, 최대 5레벨까지 올라요.'],
+      ['#F2994A', '!', '취약점', '틀린 문제가 남아 있으면 건물의 레벨업이 멈춰요.', '다시 풀어 맞히면 취약점이 패치돼요.'],
+      ['#6B4F3A', '★', '숙련도 별', '정답이면 별이 늘고, 오답이면 별이 0개가 돼요.', '별은 최대 3개이고, 별이 적은 문제가 먼저 나와요.'],
+      ['#E07B39', '🔥', '콤보와 연속 공부', '3연속 정답은 코인 +2, 5연속 정답은 코인 +5예요.', '전부 맞히면 방패가 ' + PERFECT_SHIELD + ' 올라요.', '연속 공부 3일째부터 벽돌 2장, 7일째부터 3장이에요.'],
+      ['#D9A93A', '●', '코인과 상점', '정답이면 2코인, 빠르게 맞히면 5코인을 얻어요.', '코인으로 습격용 방패와 시간 연장권을 살 수 있어요.'],
+      ['#F2994A', '☠', '해커 습격', '제한 시간 안에 주관식 문제를 절반 이상 맞혀요.', '습격에서는 이전 오답과 어려운 문제가 자주 나와요.', '점거된 건물은 해당 분야 문제를 맞히면 되찾아요.'],
+      ['#3D7A2C', '⌨', '키보드로 하기', '점검은 숫자키 1~4로 고르고 Enter로 넘어가요.', '습격은 답을 직접 쓰고 Enter로 제출해요.', '버튼 사이는 Tab으로 이동할 수 있어요.']
+    ];
+    frag.appendChild(fold('마을 규칙', null, h('ul', { class: 'rules' }, rules.map(function (item) {
+      return h('li', null, h('span', { class: 'ic', style: { background: item[0] }, 'aria-hidden': 'true' }, item[1]),
+        h('span', null, h('b', null, item[2]), aboutLines(item.slice(3))));
+    }))));
 
     // 불(연속 공부일)과 방패(보안 점수)가 오르내리는 방법
     var row = function (what, value, good) {
