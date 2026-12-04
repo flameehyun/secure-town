@@ -2632,13 +2632,15 @@ svg[data-art="hackers"] {
 .welcome-steps b { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: #fff; background: var(--sage); }
 .modal-back .confetti { position: absolute; }
 
+.title-screen.hero-style { --home-copy: Pretendard, var(--font-body); }
 .hero-style .title-start-card {
   position: relative;
   margin: 43px auto 0;
   width: 100%;
   padding: 32px clamp(12px, 4vw, 26px) 18px;
   border: 2px solid rgba(183, 121, 109, .52);
-  border-radius: 23px;
+  border-radius: 30px;
+  font-family: var(--home-copy);
   background: rgba(255, 244, 225, .42);
   box-shadow: 0 4px 0 rgba(211, 153, 138, .26);
   color: #503b32;
@@ -2653,14 +2655,18 @@ svg[data-art="hackers"] {
   gap: 6px;
   margin: 0;
   white-space: nowrap;
+  font: 700 16px/1.4 "Do Hyeon", var(--home-copy);
+  letter-spacing: .035em;
+  padding: 5px 15px;
 }
 .title-start-card svg { width: 20px; height: 20px; vertical-align: middle; }
 body .hero-style .title-start-card .tagline {
   margin: 0;
-  padding-bottom: 12px;
+  padding-bottom: 14px;
   border-bottom: 1px solid rgba(183, 121, 109, .34);
   color: #503b32;
-  line-height: 1.55;
+  font: 600 17px/1.52 var(--home-copy);
+  letter-spacing: -.025em;
   text-wrap: balance;
 }
 .hero-style .title-start-card .title-actions { padding-top: 12px; gap: 10px; }
@@ -2683,14 +2689,26 @@ body .hero-style .title-start-card .tagline {
   --continue-edge: #6a9ab2;
   --continue-ink: #294a5b;
   border-color: var(--continue-edge);
-  border-radius: 19px;
+  border-radius: 999px;
+  min-height: 54px;
+  gap: 12px;
   background: linear-gradient(180deg, var(--continue-light), var(--continue-fill));
   box-shadow: inset 0 -3px 0 rgba(33, 48, 56, .11), 0 4px 0 var(--continue-edge);
   color: var(--continue-ink);
-  font-family: var(--font-body);
-  font-weight: 700;
-  letter-spacing: -.025em;
+  font: 400 25px/1.2 "Do Hyeon", var(--home-copy);
+  letter-spacing: .005em;
+  -webkit-text-stroke: .48px currentColor;
+  paint-order: stroke fill;
   text-shadow: none;
+}
+.hero-style .title-start-card .title-play[type="button"] span {
+  font-size: 0;
+  width: 9px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 2.5px 2.5px 0 0;
+  border-radius: 1.3px;
+  transform: rotate(45deg);
 }
 .theme-sunset .hero-style .title-start-card .title-play[type="button"] {
   --continue-light: #fff0df;
@@ -2738,7 +2756,25 @@ body .hero-style .title-start-card .tagline {
   padding: 8px 0;
 }
 .title-name-group span { flex-shrink: 0; }
-.hero-style .title-secondary { align-self: center; text-decoration: underline; text-underline-offset: 3px; }
+.title-screen.hero-style .title-secondary {
+  align-self: center;
+  margin-top: 13px;
+  font: 700 14px/1.45 var(--home-copy);
+  letter-spacing: -.02em;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.title-screen.hero-style .save-note {
+  align-self: center;
+  max-width: 42ch;
+  font: 400 13px/1.55 var(--home-copy);
+  letter-spacing: -.015em;
+  word-break: keep-all;
+}
+.title-screen.hero-style .credit {
+  margin-top: 9px;
+  font: 600 12px/1.5 var(--home-copy);
+}
 
 
 .raid-scene {
