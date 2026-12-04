@@ -173,6 +173,8 @@
       securityScore: 50,    // 방패: 0~100의 상태 값, 50 = 기본 보안 상태
       streak: 0,
       lastStudyDate: null,
+      visitStreak: 0,
+      lastVisitDate: null,
       lastRaidDate: null,   // 마지막 (진짜) 습격 날짜
       occupied: null,       // 습격 실패로 점거된 분야 이름
       decorations: [],      // 습격 방어 성공 장식 ('monument')
@@ -190,6 +192,21 @@
     return t;
   }
   function saveTown(t) { writeJSON(KEYS.town, t); }
+
+  var VISIT_REWARD = 5;
+  function recordVisit() {
+    var town = loadTown();
+    var date = today();
+    if (!town.character || town.lastVisitDate >= date) return null;
+    var continued = town.lastVisitDate === addDays(date, -1);
+    var streak = Number.isSafeInteger(town.visitStreak) && town.visitStreak > 0 ? town.visitStreak : 1;
+    town.visitStreak = continued ? streak + 1 : 1;
+    town.lastVisitDate = date;
+    var coins = continued ? VISIT_REWARD : 0;
+    town.coins = (Number(town.coins) || 0) + coins;
+    saveTown(town);
+    return { streak: town.visitStreak, coins: coins };
+  }
 
   // 꾸준함 보너스: 연속 공부 7일마다 방패 +5, 30일마다 +15 (30의 배수 날은 +15만)
   var STREAK_BONUS = { week: 5, month: 15 };
@@ -336,6 +353,8 @@
     loadTown: loadTown,
     saveTown: saveTown,
     markStudied: markStudied,
+    recordVisit: recordVisit,
+    VISIT_REWARD: VISIT_REWARD,
     loadSettings: loadSettings,
     saveSettings: saveSettings,
     loadLog: loadLog,

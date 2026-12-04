@@ -71,6 +71,12 @@
 
   var NO_TABS = { title: 1, onboard: 1, about: 1, settings: 1, records: 1 };
   function render() {
+    if (state.tab === 'title' || state.tab === 'town') {
+      var visit = Store.recordVisit();
+      if (visit && visit.coins) {
+        setTimeout(function () { UI.toast('연속 접속 ' + visit.streak + '일 · 코인 +' + visit.coins); }, 0);
+      }
+    }
     hideTip(true);   // 화면이 바뀌면 열린 설명 말풍선은 닫는다
     clearInterval(timer);
     screen.textContent = '';
@@ -1170,6 +1176,10 @@
         h('strong', null, '시큐어 시티 완성!'),
         h('div', { class: 'muted' }, '마을이 끝까지 자랐어요. 칭호 \'시큐어 시티 시장\'을 얻었어요.')));
     }
+
+    frag.appendChild(h('section', { class: 'card visit-streak', 'aria-label': '연속 접속' },
+      h('strong', null, '연속 접속 ' + town.visitStreak + '일'),
+      h('span', { class: 'muted' }, '다음 날 다시 오면 ' + Store.VISIT_REWARD + '코인을 받아요.')));
 
     // 마을 특색: 가장 많이 키운 분야를 따라 분화
     var sp = specialty(town);
