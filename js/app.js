@@ -507,7 +507,7 @@
       var tierLine = function (st) {
         if (isHome && st.step === 1) return h('div', { class: 'w-tier w-tier-divider', 'aria-hidden': 'true' });
         return h('div', { class: 'w-tier' + (st.step > stage.step ? ' next' : ''), 'aria-hidden': 'true' },
-          stageIcon(st.step, 'w-tier-ic'), h('span', null, st.name));
+          stageIcon(st.step, 'w-tier-ic'), st.step === 1 ? null : h('span', null, st.name));
       };
       built.forEach(function (s, idx) {
         var tier = tierAt(idx);
@@ -1522,23 +1522,28 @@
     var wrongCount = all.filter(function (q) { return q.vulnerable; }).length;
     frag.appendChild(header('마을 점검', '오늘의 점검'));
 
-    frag.appendChild(h('section', { class: 'check-hero' },
-      h('div', { class: 'check-count' }, String(Quiz.ROUND), h('small', null, '문제')),
-      h('h2', null, '한 판 ' + Quiz.ROUND + '문제, 몇 판이든!'),
-      h('ul', { class: 'rule-list' },
-        h('li', null, h('b', null, '규칙 '), Math.ceil(Quiz.ROUND * CHECK_PASS) + '개 이상 맞히면 통과, 그보다 적으면 실패'),
-        h('li', null, h('b', null, '보상 '), '정답마다 벽돌 · 코인 2 (' + settings().bonusSeconds + '초 안이면 5)'),
-        h('li', null, h('b', null, '콤보 '), '3연속 정답 코인 +2, 5연속 +5, 한 판 전부 정답이면 방패 +' + PERFECT_SHIELD),
-        h('li', null, h('b', null, '매일 가속 '), '연속 공부 3일부터 정답 벽돌 2장, 7일부터 3장 · 지금 ' + brickBoost(Store.loadTown()) + '장'),
-        h('li', null, h('b', null, '조작 '), '숫자키 1~4 또는 클릭으로 답하고 숫자키나 Enter로 다음 문제'),
-        h('li', { class: 'lang-li' }, h('b', null, '출제 언어 '),
-          h('span', { class: 'seg lang-seg mini-seg', role: 'radiogroup', 'aria-label': '출제 언어' }, [['ko', '한글'], ['en', 'English']].map(function (o) {
-            var setL = settings();
-            var cur = setL.quizLang === 'en' ? 'en' : 'ko';
-            return h('button', { class: 'seg-btn', type: 'button', role: 'radio', 'aria-checked': String(cur === o[0]),
-              onclick: function () { var st2 = settings(); st2.quizLang = o[0]; Store.saveSettings(st2); render(); } }, o[1]);
-          })))),
-      h('div', { class: 'btn-row', style: { marginTop: 0 } },
+    var lobbySettings = settings();
+    var ruleRows = [
+      ['통과 기준', Math.ceil(Quiz.ROUND * CHECK_PASS) + '개 이상 맞히면 통과해요.'],
+      ['정답 보상', '정답마다 벽돌과 2코인 · ' + lobbySettings.bonusSeconds + '초 안에 맞히면 5코인'],
+      ['콤보', '3연속 +2코인, 5연속 +5코인 · 전부 맞히면 방패 +' + PERFECT_SHIELD],
+      ['연속 공부', '3일부터 벽돌 2장, 7일부터 3장 · 지금 ' + brickBoost(Store.loadTown()) + '장'],
+      ['조작', '숫자키 1~4 또는 클릭으로 답해요. Enter로 다음 문제로 넘어가요.']
+    ];
+    var language = h('div', { class: 'check-lobby-language' }, h('b', null, '출제 언어'),
+      h('span', { class: 'seg lang-seg mini-seg', role: 'radiogroup', 'aria-label': '출제 언어' }, [['ko', '한글'], ['en', 'English']].map(function (o) {
+        var cur = lobbySettings.quizLang === 'en' ? 'en' : 'ko';
+        return h('button', { class: 'seg-btn', type: 'button', role: 'radio', 'aria-checked': String(cur === o[0]),
+          onclick: function () { var next = settings(); next.quizLang = o[0]; Store.saveSettings(next); render(); } }, o[1]);
+      })));
+    frag.appendChild(h('section', { class: 'check-hero check-lobby-card' },
+      h('div', { class: 'check-lobby-heading' }, h('h2', null, '한 판의 규칙'),
+        h('span', { class: 'check-lobby-count' }, '한 판 ' + Quiz.ROUND + '문제')),
+      h('ul', { class: 'rule-list check-lobby-rules' }, ruleRows.map(function (row) {
+        return h('li', null, h('b', null, row[0]), h('span', null, row[1]));
+      })),
+      language,
+      h('div', { class: 'btn-row check-lobby-actions' },
         h('button', { class: 'btn slim', type: 'button', 'data-autofocus': true, onclick: function () { startCheck({}); } }, '전체 점검 시작'),
         h('button', { class: 'btn slim outline', type: 'button', disabled: !wrongCount, onclick: function () { startCheck({ onlyWrong: true }); } }, '오답만 ' + wrongCount + '개'))));
 
