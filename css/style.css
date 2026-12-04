@@ -2605,6 +2605,7 @@ svg[data-art="hackers"] {
   }
   .w-tier::before, .w-tier::after { content: ''; flex: 1; height: 0; border-top: 2px dashed rgba(94, 154, 87, .45); }
   .w-tier::before { flex: 0 0 10px; }
+  .w-tier-divider::before { display: none; }
   .w-tier span { white-space: nowrap; }
   .w-tier-ic { font-size: 15px; width: 18px; height: 18px; }
   .w-tier .fortress-icon { width: 18px; height: 18px; }
@@ -2683,6 +2684,48 @@ body .hero-style .title-start-card .title-sub {
   color: #503b32;
 }
 .title-play span { font-size: .72em; }
+.hero-style .title-start-card .title-play[type="button"] {
+  --continue-light: #edf7fb;
+  --continue-fill: #c5e2ee;
+  --continue-edge: #6a9ab2;
+  --continue-ink: #294a5b;
+  border-color: var(--continue-edge);
+  border-radius: 19px;
+  background: linear-gradient(180deg, var(--continue-light), var(--continue-fill));
+  box-shadow: inset 0 -3px 0 rgba(33, 48, 56, .11), 0 4px 0 var(--continue-edge);
+  color: var(--continue-ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  text-shadow: none;
+}
+.theme-sunset .hero-style .title-start-card .title-play[type="button"] {
+  --continue-light: #fff0df;
+  --continue-fill: #ffcdb2;
+  --continue-edge: #bd785c;
+  --continue-ink: #633c2c;
+}
+.theme-blossom .hero-style .title-start-card .title-play[type="button"] {
+  --continue-light: #fff3f6;
+  --continue-fill: #f8d2df;
+  --continue-edge: #bc7b93;
+  --continue-ink: #623448;
+}
+.theme-mint .hero-style .title-start-card .title-play[type="button"] {
+  --continue-light: #effbf5;
+  --continue-fill: #c3ebda;
+  --continue-edge: #6c9e86;
+  --continue-ink: #315849;
+}
+.theme-cyber .hero-style .title-start-card .title-play[type="button"] {
+  --continue-light: #e8f4ff;
+  --continue-fill: #9fd3ff;
+  --continue-edge: var(--sage-deep);
+  --continue-ink: #23486c;
+}
+.hero-style .title-start-card .title-play[type="button"]:active {
+  box-shadow: inset 0 -2px 0 rgba(33, 48, 56, .11), 0 1px 0 var(--continue-edge);
+}
 .title-name-group {
   display: flex;
   align-items: center;

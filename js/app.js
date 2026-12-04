@@ -468,6 +468,7 @@
     if (!world || !window.matchMedia('(min-width: 1000px)').matches) { if (world) world.textContent = ''; return; }
     var town = Store.loadTown();
     var started = !!town.character;
+    var isHome = state.tab === 'title';
     var stage = started ? Town.stage(town) : { step: 1, name: '시골 마을' };
     var night = document.body.classList.contains('raid-mode');
     world.className = 'stage-' + stage.step + (night ? ' night' : '') + (town.shakenOn === Store.today() ? ' shaken' : '') + (night ? '' : ' tod-' + timeOfDay());
@@ -496,7 +497,11 @@
       var built = Town.built(town);
       // 단계별 구분선: 그 단계에서 열린 자리 앞에 '🌾 시골 마을'·'🏘️ 읍내'… 선을 둔다
       var tierAt = function (i) { var prev = 0; for (var k = 0; k < Town.STAGES.length; k++) { var st = Town.STAGES[k]; if (st.slots > prev && i === prev) return st; prev = st.slots; } return null; };
-      var tierLine = function (st) { return h('div', { class: 'w-tier' + (st.step > stage.step ? ' next' : ''), 'aria-hidden': 'true' }, stageIcon(st.step, 'w-tier-ic'), h('span', null, st.name)); };
+      var tierLine = function (st) {
+        if (isHome && st.step === 1) return h('div', { class: 'w-tier w-tier-divider', 'aria-hidden': 'true' });
+        return h('div', { class: 'w-tier' + (st.step > stage.step ? ' next' : ''), 'aria-hidden': 'true' },
+          stageIcon(st.step, 'w-tier-ic'), h('span', null, st.name));
+      };
       built.forEach(function (s, idx) {
         var tier = tierAt(idx);
         if (tier) row.appendChild(tierLine(tier));
@@ -526,6 +531,7 @@
       var re = currentReaction();   // 점검에서 막 답했으면 지킴이가 반응한다
       // 마을 특색이 생기면 그 분야 건물이 풍경 곳곳에 들어서고, 언덕에 마을 팻말이 선다
       var sp = specialty(town);
+      if (isHome && sp && sp.key === 'terminal') sp = null;
       var sa = sp && sp.key !== 'balanced' ? sp.art : null;
       world.appendChild(h('div', { class: 'w-townscape' + (sp ? ' spec spec-' + sp.key : ''), 'aria-hidden': 'true' },
         art('house', 't1'), art('tree', 't2'), art(sa || 'apartment', 't3'),
@@ -538,7 +544,7 @@
         h('span', { class: 'w-guard' + (night ? ' armed' : '') + (re ? ' react-' + re.type : '') },
           re ? h('span', { class: 'bubble w-bubble react-line' }, re.text) : speechBubble(town, night, 'w-bubble'),
           UI.character(town.character, re ? re.mood : 'happy', 'w-char'),
-          state.tab === 'title' ? h('span', { class: stage.step === 1 ? 'w-guard-home' : 'w-guard-stage', role: 'img', 'aria-label': stage.name, title: stage.name },
+          isHome ? h('span', { class: stage.step === 1 ? 'w-guard-home' : 'w-guard-stage', role: 'img', 'aria-label': stage.name, title: stage.name },
             stage.step === 1 ? art('house') : stageIcon(stage.step, 'w-guard-stage-icon')) : null,
           re ? reactDeco(re.type) : null,
           night ? art('shieldSmall', 'w-held-shield') : null),
