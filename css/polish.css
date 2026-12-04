@@ -49,16 +49,14 @@ body.no-tabs .screen:has(> .sign-preview) { padding-top: 0; }
 @media (min-width: 1000px) {
   .w-stage-preview { position: relative; pointer-events: auto; }
   .stage-tooltip {
-    display: none;
-    position: absolute;
-    z-index: 5;
-    top: 100%;
-    right: 0;
+    display: block;
+    position: fixed;
+    z-index: 40;
     padding-top: 8px;
     width: min(490px, 58vw);
     white-space: normal;
   }
-  .w-stage-preview:hover .stage-tooltip, .w-stage-preview:focus .stage-tooltip { display: block; }
+  .stage-tooltip[hidden] { display: none; }
   .stage-tooltip-panel {
     display: block;
     padding: 12px;
@@ -95,4 +93,42 @@ body.no-tabs .screen:has(> .sign-preview) { padding-top: 0; }
     font-size: 9px;
     font-weight: 700;
   }
+}
+
+/* 밝은 테마의 배경색을 버튼과 선택 표시에도 이어 쓴다. */
+body.theme-sky:not(.raid-mode):not(.raid-loss) {
+  --sage: #a7cfdc; --sage-deep: #6b98ab; --sage-text: #366477;
+  --mint: #dceef3; --line: #d5e4e8; --line-deep: #9ebac5; --paper: #fbfdfb;
+  --theme-button-ink: #234556;
+}
+body.theme-sunset:not(.raid-mode):not(.raid-loss) {
+  --sage: #f1b092; --sage-deep: #b67458; --sage-text: #84513c;
+  --mint: #ffe6d8; --line: #ebd4c5; --line-deep: #d6a58d; --paper: #fff9f4;
+  --theme-button-ink: #563729;
+}
+body.theme-blossom:not(.raid-mode):not(.raid-loss) {
+  --sage: #e9afc5; --sage-deep: #b87793; --sage-text: #88445f;
+  --mint: #f9e3ec; --line: #ebd2df; --line-deep: #d1a1b6; --paper: #fffbfd;
+  --theme-button-ink: #563247;
+}
+body.theme-mint:not(.raid-mode):not(.raid-loss) {
+  --sage: #9ed3bd; --sage-deep: #64977f; --sage-text: #3f735e;
+  --mint: #dff3e9; --line: #cfe6da; --line-deep: #a1c5b3; --paper: #f9fefb;
+  --theme-button-ink: #2d5143;
+}
+body:is(.theme-sky, .theme-sunset, .theme-blossom, .theme-mint):not(.raid-mode):not(.raid-loss) .app
+  :is(.btn:not(.outline):not(.warn), .seg-btn[aria-checked="true"], .chip[aria-pressed="true"]) {
+  color: var(--theme-button-ink);
+}
+body:is(.theme-sky, .theme-sunset, .theme-blossom, .theme-mint):not(.raid-mode):not(.raid-loss) .app .btn.lemon {
+  background: var(--mint);
+  border-color: var(--sage-deep);
+  box-shadow: 0 4px 0 var(--sage-deep);
+}
+body:is(.theme-sky, .theme-sunset, .theme-blossom, .theme-mint):not(.raid-mode):not(.raid-loss) .app
+  .btn.outline:not(.subject-manage-link):not(.pause-continue) {
+  background: var(--paper);
+  color: var(--sage-text);
+  border-color: var(--line-deep);
+  box-shadow: 0 4px 0 var(--line-deep);
 }

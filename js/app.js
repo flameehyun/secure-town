@@ -469,6 +469,8 @@
   }
 
   function renderWorld() {
+    var stageTip = document.getElementById('stage-tooltip');
+    if (stageTip) stageTip.remove();
     if (!world || !window.matchMedia('(min-width: 1000px)').matches) { if (world) world.textContent = ''; return; }
     var town = Store.loadTown();
     var started = !!town.character;
@@ -608,7 +610,7 @@
   // 단계 아이콘: 1~4단계는 이모티콘, 시큐어 시티는 방패와 성채를 합친 전용 그림
   function stagePreview(stage) {
     var buildings = ['작은 집', '읍내 회관', '신도시 청사', '스마트 관제센터', '시큐어 시티 성채'];
-    var tooltip = h('span', { class: 'stage-tooltip', id: 'stage-tooltip', role: 'tooltip' },
+    var tooltip = h('span', { class: 'stage-tooltip', id: 'stage-tooltip', role: 'tooltip', hidden: true },
       h('span', { class: 'stage-tooltip-panel' },
         h('strong', null, '단계별 내 집'),
         h('span', { class: 'stage-tooltip-row', role: 'list' }, Town.STAGES.map(function (entry, index) {
@@ -619,8 +621,31 @@
             h('small', null, buildings[index]),
             active ? h('span', { class: 'stage-tooltip-current' }, '현재') : null);
         }))));
-    return h('span', { class: 'w-stage w-stage-preview', tabindex: 0, 'aria-describedby': 'stage-tooltip' },
-      stageIcon(stage.step, 'w-stage-icon'), stage.name, tooltip);
+    var anchor = h('span', { class: 'w-stage w-stage-preview', tabindex: 0, 'aria-describedby': 'stage-tooltip' },
+      stageIcon(stage.step, 'w-stage-icon'), stage.name);
+    function show() {
+      if (document.querySelector('dialog[open]')) return;
+      var r = anchor.getBoundingClientRect();
+      tooltip.hidden = false;
+      tooltip.style.top = r.bottom + 'px';
+      tooltip.style.left = Math.max(12, Math.min(r.right - tooltip.offsetWidth, innerWidth - tooltip.offsetWidth - 12)) + 'px';
+    }
+    function leave(event) {
+      if (tooltip.contains(event.relatedTarget) || anchor.contains(event.relatedTarget)) return;
+      if (event.type === 'mouseleave' && document.activeElement === anchor) return;
+      if (event.type === 'blur' && (anchor.matches(':hover') || tooltip.matches(':hover'))) return;
+      tooltip.hidden = true;
+    }
+    anchor.addEventListener('mouseenter', show);
+    anchor.addEventListener('mouseleave', leave);
+    anchor.addEventListener('focus', show);
+    anchor.addEventListener('blur', leave);
+    anchor.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') tooltip.hidden = true;
+    });
+    tooltip.addEventListener('mouseleave', leave);
+    document.body.appendChild(tooltip);
+    return anchor;
   }
 
   function stageIcon(step, cls) {
