@@ -2571,6 +2571,14 @@ body.raid-mode .eyebrow { color: #FF8A80 !important; }
 .w-art > svg[data-art="port"], .tile .art > svg[data-art="port"] { height: 81%; }
 .w-art > svg[data-art="wall"], .tile .art > svg[data-art="wall"] { height: 83%; }
 
+@media (min-width: 1000px) {
+  .w-bld .w-art:has(> svg[data-art="terminal"]) { translate: 0 -5px; }
+  .w-bld .w-art > svg[data-art="port"] {
+    height: 88%;
+    translate: 0 6.8%;
+  }
+}
+
 /* 습격 잠김 안내('읍내가 되면 해커가 찾아와요' 등): 어두운 카드로 확실히 구분, 해커는 흰 테두리로 또렷하게 */
 .raid-lock:not(.alert) {
   background: linear-gradient(180deg, #1B2236, #232C45) !important; border: 2.5px solid #3A4466 !important;
