@@ -153,3 +153,8 @@ body:is(.theme-sky, .theme-sunset, .theme-blossom, .theme-mint):not(.raid-mode):
 .security-tip-copy { margin-top: .55rem; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
 .security-tip-copy p { margin: .23rem 0 .48rem; }
 .security-tip a { font-size: .86em; color: inherit; text-underline-offset: .18em; }
+
+.note-mastery { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .3em; color: var(--sage-text, #514c3f); font-size: .78rem; }
+.note-mastery .stars { white-space: nowrap; }
+.note-item .note-favorite[aria-pressed="false"] { color: #816a4c; background: #f5eddf; border-color: #ddc8a6; box-shadow: 0 3px 0 #ddc8a6; }
+.note-item .note-favorite[aria-pressed="false"]:hover { background: #f9e8c6; color: #775228; }

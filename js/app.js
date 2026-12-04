@@ -1358,7 +1358,7 @@
     if (!q.bank) tags.appendChild(h('span', { class: 'tag' }, '내 문제'));
     return h('article', { class: 'note-item' + (q.vulnerable ? '' : ' fixed') },
       h('div', { class: 'body' },
-        h('div', { class: 'row' }, h('strong', null, q.term), starsEl(q.stars),
+        h('div', { class: 'row' }, h('strong', null, q.term), h('span', { class: 'note-mastery' }, h('span', null, '숙련도 ' + q.stars + '/3'), h('span', { 'aria-hidden': 'true' }, starsEl(q.stars))),
           h('button', { class: 'mini note-favorite', type: 'button', 'aria-label': q.term + ' 즐겨찾기',
             'aria-pressed': String(q.favorite), 'data-favorite-id': q.id, onclick: function () {
               var saved = Quiz.toggleFavorite(q.id);
@@ -1369,7 +1369,7 @@
               if (focus) focus.focus();
               else screen.querySelector('.note-views [aria-pressed="true"]').focus();
               UI.toast(saved ? '즐겨찾기에 추가했어요' : '즐겨찾기에서 뺐어요');
-            } }, q.favorite ? '★' : '☆')),
+            } }, h('span', { 'aria-hidden': 'true' }, '★'))),
         h('div', null, q.desc),
         questionCode(q),
         q.explain ? h('p', { class: 'muted' }, q.explain) : null,
