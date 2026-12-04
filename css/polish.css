@@ -116,9 +116,10 @@ body.theme-blossom:not(.raid-mode):not(.raid-loss) {
   --theme-button-ink: #563247;
 }
 body.theme-mint:not(.raid-mode):not(.raid-loss) {
-  --sage: #9ed3bd; --sage-deep: #64977f; --sage-text: #3f735e;
-  --mint: #dff3e9; --line: #cfe6da; --line-deep: #a1c5b3; --paper: #f9fefb;
-  --theme-button-ink: #2d5143;
+  --sage: #bee8cb; --sage-deep: #73a186; --sage-text: #37654b;
+  --mint: #e7f7eb; --line: rgba(100, 156, 119, .22); --line-deep: #acd1b7;
+  --paper: #fcfffa; --theme-button-ink: #294f37;
+  --mobile-sky: #e0f6e6; --mobile-ground: #f8fcf4;
 }
 body:is(.theme-sky, .theme-sunset, .theme-blossom, .theme-mint):not(.raid-mode):not(.raid-loss) .app
   :is(.btn:not(.outline):not(.warn), .seg-btn[aria-checked="true"], .chip[aria-pressed="true"]) {
@@ -162,3 +163,9 @@ body:is(.theme-sky, .theme-sunset, .theme-blossom, .theme-mint):not(.raid-mode):
 .note-mastery .stars { white-space: nowrap; }
 .note-item .note-favorite[aria-pressed="false"] { color: #816a4c; background: #f5eddf; border-color: #ddc8a6; box-shadow: 0 3px 0 #ddc8a6; }
 .note-item .note-favorite[aria-pressed="false"]:hover { background: #f9e8c6; color: #775228; }
+
+/* Keep the settings control clear of the first town card. */
+.screen .topbar:has(.settings-btn) { margin-bottom: 14px; }
+body.theme-mint:not(.raid-mode):not(.raid-loss) .screen {
+  background-color: color-mix(in srgb, #f0faec 86%, transparent);
+}
