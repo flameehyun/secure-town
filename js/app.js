@@ -609,31 +609,49 @@
       h('div', { class: 'scene-chars' },
         UI.CHARACTERS.map(function (c) { return UI.character(c.key, 'happy', 'scene-char'); })));
 
+    var stage = started ? Town.stage(town) : null;
+    var name = h('input', { class: 'title-name-input', id: 'title-owner', maxlength: OWNER_MAX,
+      autocomplete: 'nickname', placeholder: '예: 블루', value: state.onboardName,
+      'aria-describedby': 'title-name-suffix' });
+    var playButton = h('button', { class: 'btn big title-play', type: started ? 'button' : 'submit',
+      onclick: started ? function () { go('town'); } : null },
+      started ? '이어하기' : '시작하기', h('span', { 'aria-hidden': 'true' }, '▶'));
+    var card = h('div', { class: 'title-start-card' },
+      h('span', { class: 'title-pill' }, art('shieldSmall'), '보안 지킴이 되기'),
+      h('p', { class: 'tagline' }, '문제를 풀수록 마을이 자라고, 틀린 문제를 고칠수록 단단해져요.'),
+      started
+        ? h('div', { class: 'title-actions' },
+            h('p', { class: 'title-sub' },
+              h('span', null, art('house'), townTitle(town)),
+              h('span', null, stageIcon(stage.step, 'title-status-icon'), stage.name),
+              h('span', null, h('span', { 'aria-hidden': 'true' }, '🔥'), '연속 ' + town.streak + '일')),
+            playButton)
+        : h('form', { class: 'title-actions', onsubmit: function (event) {
+            event.preventDefault();
+            state.onboardName = name.value.trim();
+            state.editing = false;
+            go('onboard');
+          } },
+            h('label', { for: 'title-owner' }, '마을 이름 정하기'),
+            h('div', { class: 'title-name-group' }, name, h('span', { id: 'title-name-suffix' }, TOWN_SUFFIX)),
+            playButton));
+
     var frag = document.createDocumentFragment();
     frag.appendChild(h('section', { class: 'title-screen hero-style' },
       // 게임 설명 버튼: 그림과 겹치지 않게 그림 바깥 오른쪽 위
       h('div', { class: 'title-top' }, h('button', { class: 'help-btn title-help', type: 'button', onclick: openAbout }, h('span', { 'aria-hidden': 'true' }, '?'), '게임 설명')),
       scene,
-      h('span', { class: 'title-pill' }, '보안 지킴이 되기'),
-      h('p', { class: 'tagline' }, '문제를 풀수록 마을이 자라고, 틀린 문제를 고칠수록 단단해져요'),
+      card,
       started
-        ? h('div', { class: 'title-actions' },
-            h('button', { class: 'btn lemon big', type: 'button', 'data-autofocus': true, onclick: function () { go('town'); } }, '이어하기'),
-            h('p', { class: 'title-sub' }, townTitle(town) + ' · ' + Town.stage(town).name + ' · 연속 ' + town.streak + '일'),
-            // 다른 사람이 한 번 해 보거나, 처음부터 다시 하고 싶을 때: 캐릭터와 이름부터 다시 고른다
-            h('button', { class: 'title-link', type: 'button', onclick: function () {
-              if (!window.confirm('처음부터 새로 시작할까요?\n지금 마을, 오답 노트, 내가 추가한 문제가 지워지고 캐릭터와 이름을 다시 골라요.\n(플레이 기록과 설정은 남아요)')) return;
-              Store.resetGame();
-              state.session = null; state.raid = null; state.result = null; state.editing = false;
-              state.onboardChar = 'guard'; state.onboardName = '';
-              go('onboard');
-            } }, '처음부터 새로 시작 (캐릭터·이름 다시 고르기)'))
-        : h('div', { class: 'title-actions' },
-            h('button', { class: 'btn lemon big', type: 'button', 'data-autofocus': true, onclick: function () { state.editing = false; go('onboard'); } }, '시작하기'),
-            h('p', { class: 'title-sub' }, '지킴이와 함께 첫 마을을 만들어요'),
-            // 다른 기기에서 하던 마을이 있으면 새로 만들지 않고 코드로 바로 불러온다
-            h('button', { class: 'title-link', type: 'button', onclick: function () { state.focusSave = true; go('settings'); } }, '다른 기기 마을 불러오기 (옮기기 코드)'))));
-    frag.firstChild.appendChild(h('p', { class: 'save-note' }, '💾 이 브라우저에만 저장돼요 · 로그인 없음 · 다른 기기는 설정의 옮기기 코드로'));
+        ? h('button', { class: 'title-link title-secondary', type: 'button', onclick: function () {
+            if (!window.confirm('처음부터 새로 시작할까요?\n지금 마을, 오답 노트, 내가 추가한 문제가 지워지고 캐릭터와 이름을 다시 골라요.\n(플레이 기록과 설정은 남아요)')) return;
+            Store.resetGame();
+            state.session = null; state.raid = null; state.result = null; state.editing = false;
+            state.onboardChar = 'guard'; state.onboardName = '';
+            go('onboard');
+          } }, '처음부터 새로 시작 (캐릭터·이름 다시 고르기)')
+        : h('button', { class: 'title-link title-secondary', type: 'button', onclick: function () { state.focusSave = true; go('settings'); } }, '다른 기기 마을 불러오기 (옮기기 코드)'),
+      h('p', { class: 'save-note' }, '이 브라우저에만 저장돼요. 로그인 없이 이용할 수 있고, 다른 기기로 옮기려면 설정의 옮기기 코드를 사용해 주세요.')));
     frag.firstChild.appendChild(creditLine());   // 만든 사람 표기도 같은 흐름 안에 (간격이 들쭉날쭉하지 않게)
     return frag;
   }
