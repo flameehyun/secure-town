@@ -850,7 +850,7 @@
     frag.appendChild(h('section', { class: 'card' },
       h('h2', { class: 'card-title' }, '난이도'),
       h('p', { class: 'muted' }, '바꾼 값은 플레이 기록에 함께 남아서, 바꾸기 전후를 비교할 수 있어요.'),
-      h('div', { class: 'setting-row' }, h('span', null, '습격 제한 시간'), choice('raidSeconds', [120, 90], '초')),
+      h('div', { class: 'setting-row' }, h('span', null, '습격 제한 시간'), choice('raidSeconds', [90, 60], '초')),
       h('div', { class: 'setting-row' }, h('span', null, '코인 보너스 시간'), choice('bonusSeconds', [5, 8], '초'))));
 
     // 출제 언어: 문제와 정답을 한글로 낼지 영어로 낼지 (화면 안내 글자는 그대로 한글)
@@ -2087,7 +2087,8 @@
     var r = state.raid;
     var total = r.cards.length;
     var card = r.cards[r.index];
-    var wall = Math.round((1 - (r.index - r.blocked) / total) * 100);   // 놓친 만큼 방어벽이 깎인다
+    var misses = r.index + (r.feedback ? 1 : 0) - r.blocked;
+    var wall = Math.round((1 - misses / total) * 100);
     var clock = h('span', { class: 'raid-clock' }, '');
     var frag = document.createDocumentFragment();
 
@@ -2104,8 +2105,15 @@
       h('span', null, '문제 ' + (r.index + 1) + ' / ' + total),
       h('span', null, '막아낸 공격 ' + r.blocked + ' · ' + r.need + '개 이상 성공')));
     var sceneState = r.feedback ? (r.feedback.ok ? ' is-blocked' : ' is-hit') : ' is-attacking';
-    frag.appendChild(h('div', { class: 'raid-scene' + sceneState, 'aria-hidden': 'true' },
-      h('div', { class: 'art' }, art('wall')), h('div', { class: 'art' }, art('raidShield')), h('div', { class: 'art hk' }, art('hackers'))));
+    var threat = h('span', { class: 'raid-threat' }, r.feedback
+      ? (r.feedback.ok ? '공격 차단' : '방어벽 피격 −' + Math.round(100 / total) + '%p') : '침입자 접근 중');
+    var battlefield = h('div', { class: 'raid-scene' + sceneState },
+      threat,
+      h('div', { class: 'art raid-wall' }, art('wall')),
+      h('div', { class: 'art raid-shield' }, art('raidShield')),
+      h('span', { class: 'raid-strike', 'aria-hidden': 'true' }),
+      h('div', { class: 'art hk' }, art('hackers')));
+    frag.appendChild(battlefield);
 
     var input = h('input', { class: 'input', id: 'raid-answer', autocomplete: 'off', placeholder: card.scenario ? '정답을 입력하고 Enter' : '용어를 입력하고 Enter', disabled: !!r.feedback, 'data-autofocus': !r.feedback });
     var fb = r.feedback;
@@ -2128,10 +2136,14 @@
     var tick = function () {
       var left = Math.max(0, Math.ceil((r.deadline - Date.now()) / 1000));
       clock.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+      var critical = left <= 15;
+      clock.classList.toggle('urgent', critical);
+      battlefield.classList.toggle('urgent', critical);
+      if (!r.feedback) threat.textContent = critical ? '위험 · 시간 임박' : '침입자 접근 중';
       if (left <= 0) { clearInterval(timer); finishRaid(); }
     };
     tick();
-    timer = setInterval(tick, 250);
+    if (state.raid === r) timer = setInterval(tick, 250);
     return frag;
   }
 

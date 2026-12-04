@@ -2769,28 +2769,74 @@ body .hero-style .title-start-card .tagline {
 }
 
 
-.raid-scene { overflow: hidden; }
-.raid-scene.is-attacking .hk { animation: raid-advance 2.8s ease-in-out infinite; }
-.raid-scene.is-blocked .art:nth-child(2) { animation: raid-shield-pulse .55s ease-out; }
-.raid-scene.is-hit .art:first-child { animation: raid-wall-hit .48s ease-out; }
+.raid-scene {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 38px 6% 12px;
+  align-items: center;
+  min-height: 112px;
+}
+body.raid-mode .raid-scene {
+  background: radial-gradient(ellipse at 86% 55%, #55272C 0%, transparent 57%), linear-gradient(110deg, #102338, #271927);
+  border-color: #82505A;
+}
+.raid-threat {
+  position: absolute; top: 7px; left: 50%; transform: translateX(-50%);
+  padding: 2px 10px; border-radius: 999px;
+  background: #442532; color: #FFE3DD; border: 1px solid #AB6870;
+  font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.raid-scene.is-blocked .raid-threat { background: #20364A; color: #DBF6FF; border-color: #70ABC1; }
+.raid-scene.is-hit .raid-threat, .raid-scene.is-attacking.urgent .raid-threat {
+  background: #712C37; color: #FFF0EC; border-color: #F09991;
+}
+.raid-clock.urgent { background: #7A2E3A; color: #FFF1E8; border-color: #EF9B8F; }
+.raid-scene .raid-wall, .raid-scene .raid-shield { width: clamp(42px, 13%, 72px); height: 52px; z-index: 1; }
+.raid-scene .hk { width: clamp(68px, 25%, 116px); height: 66px; z-index: 2; }
+.raid-scene .raid-strike {
+  position: absolute; top: 58%; left: 47%; right: 18%; height: 38px;
+  translate: 0 -50%; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, #FFC69C, #EF8B6E 45%, transparent);
+  clip-path: polygon(0 50%, 36% 9%, 28% 36%, 100% 16%, 52% 54%, 79% 70%, 24% 74%, 31% 94%);
+}
+.raid-scene.is-attacking .hk { animation: raid-advance 1.9s ease-in-out infinite; }
+.raid-scene.is-attacking.urgent .hk { animation-duration: 1.35s; }
+.raid-scene.is-attacking .raid-strike { animation: raid-incoming 1.9s ease-out infinite; }
+.raid-scene.is-attacking.urgent .raid-strike { animation-duration: 1.35s; }
+.raid-scene.is-blocked .raid-shield { animation: raid-shield-pulse .62s ease-out; }
+.raid-scene.is-blocked .hk { animation: raid-repel .62s ease-out; }
+.raid-scene.is-blocked .raid-strike { background: linear-gradient(90deg, #D9F6FF, #72BAD6 45%, transparent); animation: raid-impact .6s ease-out; }
+.raid-scene.is-hit .raid-wall { animation: raid-wall-hit .7s ease-out; filter: drop-shadow(0 0 6px #E99A79); }
+.raid-scene.is-hit .raid-strike { left: 15%; animation: raid-impact .7s ease-out; }
 @keyframes raid-advance {
-  0%, 100% { transform: none; }
-  36% { transform: translateX(7px) rotate(4deg); }
-  54% { transform: translateX(-18px) rotate(-8deg); }
-  68% { transform: translateX(-9px) rotate(-2deg); }
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(4%) rotate(3deg); }
+  60% { transform: translateX(-42%) rotate(-7deg); }
+  78% { transform: translateX(-28%) rotate(-3deg); }
+}
+@keyframes raid-incoming {
+  0%, 37%, 85%, 100% { opacity: 0; transform: translateX(28%) scaleX(.55); }
+  57% { opacity: .58; transform: translateX(0) scaleX(1); }
+}
+@keyframes raid-impact {
+  0% { opacity: .78; transform: scaleX(.72); }
+  100% { opacity: 0; transform: scaleX(1.12); }
+}
+@keyframes raid-repel {
+  25% { transform: translateX(-16%); }
+  70% { transform: translateX(16%) rotate(7deg); }
 }
 @keyframes raid-shield-pulse {
-  45% { transform: scale(1.18); filter: drop-shadow(0 0 9px #a2e880); }
+  35% { transform: scale(1.24); filter: drop-shadow(0 0 12px #ABECFF); }
 }
 @keyframes raid-wall-hit {
-  20%, 60% { transform: translateX(-5px); }
-  40%, 80% { transform: translateX(4px); }
+  20%, 60% { transform: translateX(-9px) rotate(-5deg); }
+  40%, 80% { transform: translateX(6px) rotate(4deg); }
 }
-.reduce-motion .raid-scene .art { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .raid-scene .art { animation: none !important; }
+  .raid-scene *, #world.night::after { animation: none !important; }
 }
-
 
 .restart-dialog {
   max-width: calc(100% - 32px);
