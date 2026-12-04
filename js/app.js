@@ -2149,7 +2149,7 @@
 
     // 상점 + 쓸 아이템 고르기
     var shop = h('section', { class: 'raid-shop' },
-      h('div', { class: 'row' }, h('b', { class: 'illustrated-heading' }, h('span', { class: 'heading-icon', 'aria-hidden': 'true' }, '🛍️'), '습격 상점'), h('span', { class: 'coin' }, '코인 ' + town.coins)));
+      h('div', { class: 'row' }, h('b', null, '습격 상점'), h('span', { class: 'coin' }, '코인 ' + town.coins)));
     SHOP.forEach(function (item) {
       var have = town.items[item.key] || 0;
       shop.appendChild(h('div', { class: 'shop-row' },
@@ -2168,29 +2168,26 @@
         h('button', { class: 'tip-next', type: 'button', onclick: function () {
           var i = RAID_TIPS.indexOf(tipText.textContent);
           tipText.textContent = RAID_TIPS[(i + 1) % RAID_TIPS.length];
-        } }, '다른 팁 ↻')),
+        } }, '다른 팁')),
       tipText));
     var securityTips = [
-      ['로그인 기록 확인하기', '테스트 계정으로 로그인 성공과 실패를 한 번씩 만들어 보세요. 로그에 시각, 계정 식별자, 성공·실패가 남는지, 비밀번호나 토큰 원문이 찍히지 않는지 확인해요.', 'https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html'],
-      ['필요한 권한만 주기', '실습 서비스에서 읽기 전용 계정으로 조회는 되는지, 설정 변경은 거부되는지 확인해 보세요. 역할별로 허용할 작업을 표에 적어 두면 다음 점검에도 쓸 수 있어요.', 'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html'],
-      ['백업을 실제로 복구해 보기', '테스트 백업을 별도 환경에 복구한 뒤 서비스가 실행되고 데이터가 열리는지 확인해 보세요. 복구에 걸린 시간과 빠진 파일을 기록해요.', 'https://www.cisa.gov/stopransomware/ransomware-guide']
+      ['로그인 기록 확인하기', '테스트 계정으로 로그인 성공과 실패를 한 번씩 만들어 보세요. 로그에 시각, 계정 식별자, 성공·실패가 남는지, 비밀번호나 토큰 원문이 찍히지 않는지 확인해요.'],
+      ['필요한 권한만 주기', '실습 서비스에서 읽기 전용 계정으로 조회는 되는지, 설정 변경은 거부되는지 확인해 보세요. 역할별로 허용할 작업을 표에 적어 두면 다음 점검에도 쓸 수 있어요.'],
+      ['백업을 실제로 복구해 보기', '테스트 백업을 별도 환경에 복구한 뒤 서비스가 실행되고 데이터가 열리는지 확인해 보세요. 복구에 걸린 시간과 빠진 파일을 기록해요.']
     ];
     var securityIndex = 0;
     var securityHeading = h('strong', null, securityTips[0][0]);
     var securityBody = h('p', null, securityTips[0][1]);
-    var securitySource = h('a', { href: securityTips[0][2], target: '_blank', rel: 'noopener noreferrer' }, '참고 자료 ↗');
     frag.appendChild(h('section', { class: 'raid-tip security-tip', 'aria-label': '실무 보안 팁' },
       h('div', { class: 'row' },
-        h('b', { class: 'illustrated-heading' }, h('span', { class: 'heading-icon', 'aria-hidden': 'true' }, '🔍'), '실무 보안 팁'),
+        h('b', null, '실무 보안 팁'),
         h('button', { class: 'tip-next', type: 'button', onclick: function () {
           securityIndex = (securityIndex + 1) % securityTips.length;
           var tip = securityTips[securityIndex];
           securityHeading.textContent = tip[0];
           securityBody.textContent = tip[1];
-          securitySource.href = tip[2];
-        } }, '다른 보안 팁 ↻')),
-      h('div', { class: 'security-tip-copy', 'aria-live': 'polite', 'aria-atomic': 'true' }, securityHeading, securityBody),
-      securitySource));
+        } }, '다른 보안 팁')),
+      h('div', { class: 'security-tip-copy', 'aria-live': 'polite', 'aria-atomic': 'true' }, securityHeading, securityBody)));
     return frag;
   }
 
