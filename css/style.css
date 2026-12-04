@@ -2882,3 +2882,51 @@ body.raid-mode .raid-scene {
 .restart-dialog .btn-row { display: grid; grid-template-columns: 1fr 1.8fr; gap: 8px; }
 .restart-dialog .btn { font-size: 14px; }
 .restart-dialog .restart-accept { background: #bce1f3; border-color: #7599b1; color: #344d60; }
+
+/* 습격 실패 · 연습과 실전 공통 */
+body.raid-loss { background: #151723; }
+body.raid-loss .app {
+  background: linear-gradient(160deg, #252738, #171a26) !important;
+  color: #f0eef6;
+  border-color: #514351;
+}
+body.raid-loss #world { filter: brightness(.57) saturate(.68); }
+body.raid-loss .tabbar { background: #191b2a; border-color: #4c4358; }
+body.raid-loss .tab { color: #cbc7d7; }
+body.raid-loss .tab.active { color: #ffd3cd; }
+.raid-loss .result-hero {
+  color: #e6dce8;
+  background: radial-gradient(ellipse at 50% 22%, #4b303d 0%, #2d2838 55%, #232534 100%);
+  border: 1px solid #674953;
+  border-radius: 20px;
+  padding: 12px 14px 18px;
+}
+.raid-loss .result-hero h1 { color: #ffd4cc; font-size: clamp(29px, 7.5vw, 38px); }
+.raid-loss .result-hero p { color: #e6dce8; }
+.raid-loss-scene { position: relative; width: min(100%, 310px); height: 154px; margin: 0 auto; }
+.raid-loss-wall { position: absolute; left: 3%; bottom: 20px; width: 32%; opacity: .78; }
+.raid-loss-wall svg { display: block; width: 100%; }
+.raid-loss-wall svg + svg { position: absolute; inset: 0; filter: drop-shadow(0 0 3px #e9a36e); }
+.raid-loss-intruders { position: absolute; right: 2%; bottom: 22px; width: 40%; opacity: .42; }
+.raid-loss-buddy {
+  position: absolute; left: 50%; bottom: 0; width: 144px; max-width: 60%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 5px 6px #131520);
+}
+.raid-loss-buddy .guardian-tears { animation: raid-grief 1.9s ease-in-out infinite; }
+@keyframes raid-grief { 55% { translate: 0 5px; opacity: .72; } }
+.raid-loss .stat, .raid-loss .card {
+  background: #292b3c; color: #f1eaf5; border-color: #574d63; box-shadow: 0 3px 0 #1c1d2b;
+}
+.raid-loss .stat b { color: #ffd4cc; }
+.raid-loss .stat span, .raid-loss .card-title { color: #e7dce9; }
+.raid-loss .btn.outline { background: #333145; color: #f4eaf2; border-color: #655d74; box-shadow: 0 4px 0 #201f30; }
+.raid-mistakes { margin-top: 14px; }
+.raid-mistakes ul { padding: 0; margin: 0; list-style: none; }
+.raid-mistakes li { padding: 8px 0; overflow-wrap: anywhere; }
+.raid-mistakes li + li { border-top: 1px solid #524a62; }
+.raid-mistakes strong { color: #ffd0c8; }
+.raid-mistakes li > span { margin-left: 8px; color: #c8bdd5; font-size: 12px; }
+.raid-mistakes p { margin: 4px 0 0; color: #ddd3e5; }
+.raid-mistakes summary { cursor: pointer; color: #d7dfff; margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .raid-loss-buddy .guardian-tears { animation: none; } }

@@ -369,7 +369,15 @@
 
   function character(key, mood, cls, armed) {
     var tpl = document.createElement('template');
-    var svg = characterSvg(key, mood || 'happy');
+    var crying = mood === 'crying';
+    var svg = characterSvg(key, crying ? 'sad' : mood || 'happy');
+    if (crying) {
+      var eyesY = key === 'cat' ? 52 : key === 'lock' ? 68 : 62;
+      var tears = '<g class="guardian-tears" fill="#B7E8FF" stroke="#71B5E1" stroke-width="1.2" transform="translate(0 ' + eyesY + ')">' +
+        '<path d="M42 5q-2 7-6 11c-3 5 0 10 5 10s8-4 6-9c-2-5-4-8-5-12z"/>' +
+        '<path d="M78 7q2 7 6 11c3 5 0 10-5 10s-8-4-6-9c2-5 4-8 5-12z"/></g>';
+      svg = svg.replace('</svg>', tears + '</svg>');
+    }
     tpl.innerHTML = armed ? svg.replace('</svg>', heldShield(key) + '</svg>') : svg;
     var node = tpl.content.firstChild;
     if (cls) node.setAttribute('class', cls);

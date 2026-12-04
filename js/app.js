@@ -75,6 +75,7 @@
     screen.textContent = '';
     // 실제로 습격 문제를 푸는 동안에만 어두운 숲색으로 바뀐다 (대기·결과 화면은 평소 색)
     document.body.classList.toggle('raid-mode', state.tab === 'raid' && !!state.raid);
+    document.body.classList.toggle('raid-loss', state.tab === 'raid' && !!state.raidResult && !state.raidResult.win);
     document.body.classList.toggle('no-tabs', !!NO_TABS[state.tab]);
     document.body.classList.toggle('reduce-motion', !!settings().reduceMotion);
     applyTheme();
@@ -2006,7 +2007,7 @@
     state.raidUse = { shield: false, time: false };
     state.raidResult = null;
     state.raid = {
-      practice: practice, gang: status.gang, cards: list, index: 0, blocked: 0, shield: shield, used: used,
+      practice: practice, gang: status.gang, cards: list, index: 0, blocked: 0, shield: shield, used: used, missed: [],
       need: Math.ceil(list.length * RAID.pass), seconds: seconds, began: Date.now(), deadline: Date.now() + seconds * 1000, feedback: null
     };
     sfx('alarm');
@@ -2155,6 +2156,7 @@
     var ok = Quiz.isCorrect({ type: 'input', answer: card.term, alias: card.alias, exactOutput: !!card.distractors && /^-?\d+$/.test(card.term) }, given);
     var byShield = false;
     Quiz.applyResult(card, ok);   // 습격에서 틀린 문제도 오답 노트에 쌓인다
+    if (!ok) r.missed.push(card);
     if (!ok && r.shield > 0) { r.shield--; byShield = true; }   // 방어 방패가 오답 1번을 막는다
     if (ok || byShield) r.blocked++;
     r.feedback = { ok: ok || byShield, byShield: byShield };
@@ -2175,7 +2177,7 @@
     if (confirmation) confirmation.close();
     var win = r.blocked >= r.need;
     var timedOut = r.index < r.cards.length;   // 문제를 다 풀기 전에 시간이 끝났다
-    var result = { practice: r.practice, gang: r.gang, win: win, blocked: r.blocked, total: r.cards.length, need: r.need, rewards: [], timedOut: timedOut };
+    var result = { practice: r.practice, gang: r.gang, win: win, blocked: r.blocked, total: r.cards.length, need: r.need, rewards: [], timedOut: timedOut, missed: r.missed };
     Store.addLog({ at: new Date().toISOString(), mode: r.practice ? 'practice-raid' : 'raid', subject: '전체',
       total: r.cards.length, correct: r.blocked, seconds: Math.round((Date.now() - r.began) / 1000), result: win ? '성공' : '실패',
       cause: win ? '' : timedOut ? '시간 초과 (' + r.index + '/' + r.cards.length + '문제에서 끝남)' : '오답 ' + (r.cards.length - r.blocked) + '개',
@@ -2216,8 +2218,11 @@
     var frag = document.createDocumentFragment();
     if (r.win) { var cf = confetti(); if (cf) frag.appendChild(cf); }
     frag.appendChild(h('div', { class: 'result-hero' + (r.win ? ' win' : ' lose') },
-      h('div', { class: 'hero-art' }, art(r.win ? 'shieldBig' : 'hackers', 'hero-shield'), UI.character(buddy.key, r.win ? 'happy' : 'sad', 'hero-char'),
-        stamp(r.win ? '방어!' : '뚫렸어요', r.win)),
+      r.win
+        ? h('div', { class: 'hero-art' }, art('shieldBig', 'hero-shield'), UI.character(buddy.key, 'happy', 'hero-char'), stamp('방어!', true))
+        : h('div', { class: 'raid-loss-scene', 'aria-hidden': 'true' },
+            h('div', { class: 'raid-loss-wall' }, art('wall'), art('crack')),
+            art('hackers', 'raid-loss-intruders'), UI.character(buddy.key, 'crying', 'raid-loss-buddy')),
       h('h1', null, r.win ? '방어 성공!' : '방어 실패'),
       h('p', null, (r.win ? josa(r.gang, '을', '를') + ' 막아 냈어요' : r.gang + '에게 뚫렸어요' + (r.timedOut ? ' · 시간 초과' : '')) + (r.practice ? ' · 연습이라 마을은 그대로예요' : ''))));
     frag.appendChild(h('div', { class: 'stats rewards' },
@@ -2228,10 +2233,22 @@
       frag.appendChild(h('section', { class: 'card' }, h('h2', { class: 'card-title' }, r.win ? '받은 보상' : '마을 피해'),
         h('ul', { class: 'todo' }, r.rewards.map(function (t) { return h('li', null, h('span', { class: 'dot ' + (r.win ? 'good' : 'warn') }), t); }))));
     }
-    if (r.practice) frag.appendChild(h('button', { class: 'btn lemon', type: 'button', 'data-autofocus': true, onclick: function () { startRaid(true); } }, '연습 한 번 더 (Enter)'));
+    if (r.practice || !r.win) {
+      frag.appendChild(h('button', { class: 'btn lemon', type: 'button', 'data-autofocus': true, onclick: function () { startRaid(true); } },
+        r.practice ? '연습 한 번 더 (Enter)' : '연습 습격 해 보기 (Enter)'));
+    }
+    if (!r.win) {
+      frag.appendChild(h('section', { class: 'card raid-mistakes' },
+        h('h2', { class: 'card-title' }, '틀린 키워드' + (r.missed.length ? ' · ' + r.missed.length + '개' : '')),
+        r.missed.length ? h('ul', null, r.missed.map(function (card) {
+          return h('li', null, h('strong', null, card.code ? card.codeLang + ' 출력값 · ' + card.term : card.term),
+            h('span', null, card.subject), h('p', null, card.desc),
+            card.code ? h('details', null, h('summary', null, '코드 보기'), questionCode(card)) : null);
+        })) : h('p', null, '틀린 답이 없어요. 시간 안에 제출한 답만 여기에 표시돼요.')));
+    }
     frag.appendChild(h('div', { class: 'btn-row' },
       h('button', { class: 'btn outline on-dark-outline', type: 'button', onclick: function () { state.raidResult = null; render(); } }, '습격 화면'),
-      h('button', { class: 'btn', type: 'button', 'data-autofocus': !r.practice, onclick: function () { state.raidResult = null; go('town'); } }, '마을로 가기')));
+      h('button', { class: 'btn', type: 'button', 'data-autofocus': r.win && !r.practice, onclick: function () { state.raidResult = null; go('town'); } }, '마을로 가기')));
     return frag;
   }
 
