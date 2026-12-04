@@ -850,7 +850,7 @@
     frag.appendChild(h('section', { class: 'card' },
       h('h2', { class: 'card-title' }, '난이도'),
       h('p', { class: 'muted' }, '바꾼 값은 플레이 기록에 함께 남아서, 바꾸기 전후를 비교할 수 있어요.'),
-      h('div', { class: 'setting-row' }, h('span', null, '습격 제한 시간'), choice('raidSeconds', [90, 60], '초')),
+      h('div', { class: 'setting-row' }, h('span', null, '습격 제한 시간'), choice('raidSeconds', [60, 30], '초')),
       h('div', { class: 'setting-row' }, h('span', null, '코인 보너스 시간'), choice('bonusSeconds', [5, 8], '초'))));
 
     // 출제 언어: 문제와 정답을 한글로 낼지 영어로 낼지 (화면 안내 글자는 그대로 한글)

@@ -207,11 +207,11 @@
   }
 
   /* ---------- 설정 (난이도 · 효과) ---------- */
-  var DEFAULT_SETTINGS = { raidSeconds: 90, bonusSeconds: 5, reduceMotion: false, theme: 'sky', sound: false, quizLang: 'ko', quizSubjects: [] };
+  var DEFAULT_SETTINGS = { raidSeconds: 60, bonusSeconds: 5, reduceMotion: false, theme: 'sky', sound: false, quizLang: 'ko', quizSubjects: [] };
   function loadSettings() {
     var s = readJSON(KEYS.settings, {}, isObject);
     for (var k in DEFAULT_SETTINGS) if (!(k in s)) s[k] = DEFAULT_SETTINGS[k];
-    if (s.raidSeconds !== 60 && s.raidSeconds !== 90) s.raidSeconds = DEFAULT_SETTINGS.raidSeconds;
+    if (s.raidSeconds !== 60 && s.raidSeconds !== 30) s.raidSeconds = DEFAULT_SETTINGS.raidSeconds;
     return s;
   }
   function saveSettings(s) { writeJSON(KEYS.settings, s); }
