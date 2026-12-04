@@ -40,7 +40,11 @@
 }
 .btn.outline.subject-manage-link:hover, .btn.outline.subject-manage-link:focus-visible { background: var(--paper); }
 body.no-tabs .screen:has(> .sign-preview) { padding-top: 0; }
-.sign-preview .title-sign-band { padding-bottom: 8px; }
+.sign-preview .title-sign-band { padding: 3px 12px 18px; }
+.sign-preview .hero-sign { width: min(85cqw, 520px); }
+.sign-preview .sign-board { padding-inline: clamp(9px, 3cqw, 18px); }
+.sign-preview .sign-board .logo { font-size: clamp(27px, 10.8cqw, 65px); }
+.sign-preview .sign-board .eyebrow { font-size: clamp(10px, 2.5cqw, 16px); }
 .sign-preview .title-top { margin: 0 2px 10px; }
 @media (max-width: 380px) {
   .check-lobby-rules li, .check-lobby-language { grid-template-columns: 4.7em minmax(0, 1fr); gap: 8px; }
