@@ -42,13 +42,13 @@
 body.no-tabs .screen:has(> .sign-preview) { padding-top: 0; }
 .sign-preview .title-sign-band { padding: 6px 7px 22px; }
 .sign-preview .hero-sign {
-  width: 100%; transform: none; transform-origin: 50% 0;
-  animation: home-sign-sway 5.5s ease-in-out infinite;
+  width: 100%; transform: none;
+  animation: home-sign-sway 6s ease-in-out infinite;
 }
 @keyframes home-sign-sway {
-  0%, 50%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-1.3deg); }
-  75% { transform: rotate(1.3deg); }
+  0%, 55%, 100% { transform: translateX(0); }
+  26% { transform: translateX(3px); }
+  78% { transform: translateX(-2.5px); }
 }
 .reduce-motion .sign-preview .hero-sign { animation: none; transform: none; }
 @media (prefers-reduced-motion: reduce) {

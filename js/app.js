@@ -43,7 +43,7 @@
   var STAGE_EMOJI = ['🌾', '🏘️', '🏢', '🌇', null];     // 시골 마을 · 읍내 · 신도시 · 스마트 시티 · 시큐어 시티(전용 그림)
   // 습격 규칙: 시골 마을은 건물 4개를 지으면 첫 습격 한 번, 읍내부터는 불규칙하게(최소 3일 뒤, 늦어도 7일 안). 직접 입력 최대 10문제, 절반(50%) 이상 막으면 방어 성공.
   var RAID = { size: 10, pass: 0.5, minCards: 5, cooldown: 7, winScore: 10, winCoins: 50, loseScore: -10 };
-  var GANGS = ['피싱 단', '랜섬웨어 단', '디도스 단', 'SQL 인젝션 단'];
+  var GANGS = ['피싱 공격', '랜섬웨어 공격', '디도스 공격', 'SQL 인젝션 공격'];
   var SHOP = [
     { key: 'shield', name: '방어 방패', price: 30, desc: '습격에서 오답 1번을 막아 줘요' },
     { key: 'time', name: '시간 연장', price: 20, desc: '습격 제한 시간 +20초' }
@@ -51,8 +51,8 @@
   var RAID_TIPS = [
     '습격 문제는 직접 입력이에요. 용어는 철자까지 정확히 외워 두세요.',
     '금 간 건물은 습격 때 점거당할 수 있어요. 습격 전에 오답 노트로 취약점부터 패치하세요.',
-    '피싱 단은 사칭과 속임수를 노려요. 수상한 링크는 누르기 전에 주소부터 확인!',
-    '랜섬웨어 단은 백업 없는 마을을 노려요. 중요한 데이터는 따로 백업해 두는 습관을 들여요.',
+    '피싱은 가짜 메시지나 링크로 사람을 속여요. 수상한 링크는 누르기 전에 주소부터 확인해요.',
+    '랜섬웨어에 대비해 중요한 데이터는 따로 백업해 두는 습관을 들여요.',
     '코인을 모아 방어 방패를 사 두면 습격에서 한 번 실수해도 버틸 수 있어요.'
   ];
 
@@ -2147,7 +2147,7 @@
     if (st.ready) {
       frag.appendChild(header('경고 · 마을 가장자리에 침입자', '해커 습격!'));
       frag.appendChild(h('section', { class: 'raid-lock alert' }, art('hackers'),
-        h('h2', null, josa(st.gang, '이', '가') + ' 나타났어요!'),
+        h('h2', null, st.gang + '이 시작됐어요!'),
         h('p', null, settings().raidSeconds + '초 안에 직접 입력 문제를 ' + Math.round(RAID.pass * 100) + '% 이상 맞혀 마을을 지키세요.'),
         h('button', { class: 'btn warn', type: 'button', style: { marginTop: '14px' }, 'data-autofocus': true, onclick: function () { startRaid(false); } }, '방어 시작')));
     } else {
@@ -2235,7 +2235,7 @@
     var clock = h('span', { class: 'raid-clock' }, '');
     var frag = document.createDocumentFragment();
 
-    frag.appendChild(header(r.practice ? '연습 습격 · 보상 없음' : '경고 · 마을 가장자리에 침입자', '해커 습격! ' + r.gang, clock));
+    frag.appendChild(header(r.practice ? '연습 습격 · 보상 없음' : '경고 · 마을 가장자리에 침입자', r.gang + '을 막아라!', clock));
     if (r.pausedAt) {   // 멈춘 시점의 남은 시간을 그대로 보여 준다
       var leftP = Math.max(0, Math.ceil((r.deadline - r.pausedAt) / 1000));
       clock.textContent = String(Math.floor(leftP / 60)).padStart(2, '0') + ':' + String(leftP % 60).padStart(2, '0');
@@ -2368,7 +2368,7 @@
       h('h1', null, r.win ? '방어 성공!' : '방어 실패'),
       r.win
         ? h('p', null, josa(r.gang, '을', '를') + ' 막아 냈어요' + (r.practice ? ' · 연습이라 마을은 그대로예요' : ''))
-        : h('p', null, r.gang + '에게 방어벽이 뚫렸어요.',
+        : h('p', null, r.gang + '으로 방어벽이 뚫렸어요.',
             r.timedOut ? [h('br'), '시간이 다 됐어요.'] : null,
             r.practice ? [h('br'), '연습 결과는 마을에 영향을 주지 않아요.'] : null)));
     frag.appendChild(h('div', { class: 'stats rewards' },
