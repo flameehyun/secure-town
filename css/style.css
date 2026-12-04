@@ -2794,21 +2794,40 @@ body.raid-mode .raid-scene {
 .raid-clock.urgent { background: #7A2E3A; color: #FFF1E8; border-color: #EF9B8F; }
 .raid-scene .raid-wall, .raid-scene .raid-shield { width: clamp(42px, 13%, 72px); height: 52px; z-index: 1; }
 .raid-scene .hk { width: clamp(68px, 25%, 116px); height: 66px; z-index: 2; }
-.raid-scene .raid-strike {
-  position: absolute; top: 58%; left: 47%; right: 18%; height: 38px;
-  translate: 0 -50%; pointer-events: none; opacity: 0;
-  background: linear-gradient(90deg, #FFC69C, #EF8B6E 45%, transparent);
-  clip-path: polygon(0 50%, 36% 9%, 28% 36%, 100% 16%, 52% 54%, 79% 70%, 24% 74%, 31% 94%);
+.raid-lightning {
+  position: absolute; left: 0; top: 36%; width: 100%; height: 59%;
+  z-index: 3; pointer-events: none;
 }
+.raid-lightning .bolt-main, .raid-lightning .bolt-fork, .raid-lightning .bolt-sparks {
+  fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.raid-lightning .bolt-main { stroke-width: 3; }
+.raid-lightning .bolt-fork { stroke-width: 1.5; }
+.raid-lightning .bolt-sparks { stroke-width: 2; }
+.raid-lightning .bolt-warning, .raid-lightning .bolt-deflect, .raid-lightning .bolt-breach { display: none; }
+.raid-scene.is-attacking .bolt-warning {
+  display: inline; color: #FFC19D; opacity: .25;
+  filter: drop-shadow(0 0 4px #FF8D6D);
+  animation: raid-incoming 1.9s ease-out infinite;
+}
+.raid-scene.is-attacking.urgent .bolt-warning { animation-duration: 1.35s; }
+.raid-scene.is-blocked .bolt-deflect {
+  display: inline; color: #DFFAFF; opacity: .85;
+  filter: drop-shadow(0 0 5px #5ED1FE);
+  animation: raid-discharge .62s ease-out both;
+}
+.raid-scene.is-hit .bolt-breach {
+  display: inline; color: #FFF0BB; opacity: .85;
+  filter: drop-shadow(0 0 5px #FF785A) drop-shadow(0 0 3px #FFD28E);
+  animation: raid-discharge .85s ease-out both;
+}
+.raid-scene .raid-threat { z-index: 4; }
 .raid-scene.is-attacking .hk { animation: raid-advance 1.9s ease-in-out infinite; }
 .raid-scene.is-attacking.urgent .hk { animation-duration: 1.35s; }
-.raid-scene.is-attacking .raid-strike { animation: raid-incoming 1.9s ease-out infinite; }
-.raid-scene.is-attacking.urgent .raid-strike { animation-duration: 1.35s; }
 .raid-scene.is-blocked .raid-shield { animation: raid-shield-pulse .62s ease-out; }
 .raid-scene.is-blocked .hk { animation: raid-repel .62s ease-out; }
-.raid-scene.is-blocked .raid-strike { background: linear-gradient(90deg, #D9F6FF, #72BAD6 45%, transparent); animation: raid-impact .6s ease-out; }
 .raid-scene.is-hit .raid-wall { animation: raid-wall-hit .7s ease-out; filter: drop-shadow(0 0 6px #E99A79); }
-.raid-scene.is-hit .raid-strike { left: 15%; animation: raid-impact .7s ease-out; }
 @keyframes raid-advance {
   0%, 100% { transform: translateX(0); }
   30% { transform: translateX(4%) rotate(3deg); }
@@ -2816,12 +2835,13 @@ body.raid-mode .raid-scene {
   78% { transform: translateX(-28%) rotate(-3deg); }
 }
 @keyframes raid-incoming {
-  0%, 37%, 85%, 100% { opacity: 0; transform: translateX(28%) scaleX(.55); }
-  57% { opacity: .58; transform: translateX(0) scaleX(1); }
+  0%, 38%, 90%, 100% { opacity: 0; }
+  58% { opacity: .58; }
 }
-@keyframes raid-impact {
-  0% { opacity: .78; transform: scaleX(.72); }
-  100% { opacity: 0; transform: scaleX(1.12); }
+@keyframes raid-discharge {
+  0% { opacity: 1; }
+  40% { opacity: .88; }
+  100% { opacity: 0; }
 }
 @keyframes raid-repel {
   25% { transform: translateX(-16%); }

@@ -2111,7 +2111,7 @@
       threat,
       h('div', { class: 'art raid-wall' }, art('wall')),
       h('div', { class: 'art raid-shield' }, art('raidShield')),
-      h('span', { class: 'raid-strike', 'aria-hidden': 'true' }),
+      art('raidLightning', 'raid-lightning'),
       h('div', { class: 'art hk' }, art('hackers')));
     frag.appendChild(battlefield);
 

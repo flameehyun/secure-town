@@ -219,6 +219,15 @@
 
   ART.raidShield = '<svg viewBox="0 0 48 52">' + RAID_SHIELD + '</svg>';
 
+  ART.raidLightning = '<svg viewBox="0 0 300 80" preserveAspectRatio="none">' +
+    '<polyline class="bolt-main bolt-warning" points="253,40 226,26 229,42 207,35 209,49 191,44"/>' +
+    '<g class="bolt-deflect"><polyline class="bolt-main" points="252,39 225,24 227,43 199,36 203,50 173,39 176,48 149,40"/>' +
+    '<path class="bolt-fork" d="M149 40l8-16-10 3 2-15m0 28 4 17-11-3-7 17m14-31-11-7-6-13"/>' +
+    '<path class="bolt-sparks" d="m143 44-12 4m28-1 13 8m-20-23 6-9m-22 14-8-5"/></g>' +
+    '<g class="bolt-breach"><polyline class="bolt-main" points="254,39 229,22 226,42 201,34 204,49 170,37 174,47 142,40 130,52 107,40 87,48 68,38 61,50 42,43"/>' +
+    '<path class="bolt-fork" d="M107 40l-9-17-12 7-7-12M68 38 53 24l-11 3-9-13m9 29-14 12 4 6-13 8"/>' +
+    '<path class="bolt-sparks" d="M42 43l-19-3m18 8-12 9m14-19-7-15m13 24 10 11"/></g></svg>';
+
   // 홈과 게임 화면에 쓰는 성장 단계별 집. 크기 이외에 외관도 단계마다 달라진다.
   var ESTATE_MARK = '<path d="M0-5-4-3v4q0 3 4 5 4-2 4-5v-4z" fill="#607D90" stroke="#E8F3F7" stroke-width="1"/>' +
     '<path d="m-1.8 0 1.3 1.3 2.4-2.4" fill="none" stroke="#fff" stroke-width=".8" stroke-linecap="round"/>';
