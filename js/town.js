@@ -15,7 +15,6 @@
   ];
   var SLOTS = { 1: 6, 2: 8 }; // 첫 두 단계 자리 수 (분야 관리 안내문에서 쓴다)
   var NAME_MAX = 12;          // 분야 이름 최대 글자 수
-  var SUBJECT_MAX = 12;       // 분야 최대 개수
 
   var DEFAULTS = ['네트워크', '클라우드', '데이터베이스', '정보보안', '리눅스'];
   // 이름이 알려진 분야는 어울리는 건물로, 나머지는 '<분야> 연구소'로 짓는다
@@ -52,7 +51,7 @@
     });
     var st = Store.loadSettings();
     if (!st.linuxDefault) {
-      if (!list.some(function (s) { return s.name === '리눅스'; }) && list.length < SUBJECT_MAX) list.push(makeSubject('리눅스'));
+      if (!list.some(function (s) { return s.name === '리눅스'; })) list.push(makeSubject('리눅스'));
       st.linuxDefault = true;
       Store.saveSettings(st);
       changed = true;
@@ -68,12 +67,12 @@
     var st0 = Store.loadSettings();
     if (!st0.linuxDefault) { st0.linuxDefault = true; Store.saveSettings(st0); }
     list = DEFAULTS.map(makeSubject);
-    var names = {};
+    var names = Object.create(null);
     list.forEach(function (s) { names[s.name] = true; });
     var extra = Store.loadCards().map(function (c) { return c.subject; })
       .concat(Object.keys(Store.loadTown().buildings || {}));
     extra.forEach(function (n) {
-      if (n && !names[n] && list.length < SUBJECT_MAX) { names[n] = true; list.push(makeSubject(n)); }
+      if (n && !names[n]) { names[n] = true; list.push(makeSubject(n)); }
     });
     Store.saveSubjects(list);
     return list;
@@ -89,6 +88,7 @@
 
   function checkName(name, list, except) {
     if (!name) return '분야 이름을 적어 주세요.';
+    if (Object.prototype.hasOwnProperty.call(Object.prototype, name)) return '다른 분야 이름을 써 주세요.';
     if (name.length > NAME_MAX) return '분야 이름은 ' + NAME_MAX + '자까지 쓸 수 있어요.';
     var dup = list.some(function (s) { return s.name !== except && s.name.toLowerCase() === name.toLowerCase(); });
     return dup ? '이미 있는 분야예요.' : null;
@@ -98,7 +98,6 @@
   function addSubject(raw) {
     var name = cleanName(raw);
     var list = subjects();
-    if (list.length >= SUBJECT_MAX) return '분야는 ' + SUBJECT_MAX + '개까지 만들 수 있어요.';
     var err = checkName(name, list);
     if (err) return err;
     list.push(makeSubject(name));
@@ -239,7 +238,6 @@
     STAGES: STAGES,
     SLOTS: SLOTS,
     NAME_MAX: NAME_MAX,
-    SUBJECT_MAX: SUBJECT_MAX,
     SHIELD_GRACE: SHIELD_GRACE,
     subjects: subjects,
     subjectInfo: subjectInfo,

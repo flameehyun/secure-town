@@ -1263,9 +1263,7 @@ html { scroll-padding-bottom: 80px; }
 .bubble {
   position: relative;
   display: block;
-  font: inherit;
-  font-size: 14px;
-  line-height: 1.45;
+  font: 400 15px/1.45 var(--font-title);
   color: var(--ink, #2F3B2A);
   background: #FFF8EA;
   border: 2px solid #2F3B2A;
@@ -2500,8 +2498,8 @@ body.raid-mode {
 }
 body.raid-mode .tabbar { background: #0B0F1A !important; border-top-color: #2A3350 !important; }
 body.raid-mode .raid-scene {
-  background: radial-gradient(ellipse at 48% 90%, #24444e 0%, #17253a 48%, #101729 82%);
-  border-color: #405674;
+  background: linear-gradient(180deg, #0B0F1A, #161E33);
+  border-color: #2A3350;
 }
 body.raid-mode .card { border-color: #3A4466 !important; box-shadow: 0 5px 0 #1D2440, 0 0 0 1px rgba(255, 90, 90, .08) !important; }
 body.raid-mode .raid-bar { background: #1A2035 !important; border-color: #2F3858 !important; }
@@ -2610,6 +2608,9 @@ svg[data-art="hackers"] {
   .w-tier::before { flex: 0 0 10px; }
   .w-tier-divider::before { display: none; }
   .w-tier span { white-space: nowrap; }
+  .w-buildings:not(.horizon) .waiting-subject b {
+    max-width: 100%; white-space: normal; overflow-wrap: anywhere;
+  }
   .w-tier-ic { font-size: 15px; width: 18px; height: 18px; }
   .w-tier .fortress-icon { width: 18px; height: 18px; }
   #world.night .w-tier, #world.tod-night .w-tier { color: #E3DEFA; }
@@ -2777,15 +2778,7 @@ body .hero-style .title-start-card .tagline {
 }
 
 
-.raid-scene {
-  justify-content: center;
-  align-items: center;
-  gap: clamp(8px, 2.5vw, 20px);
-  overflow: hidden;
-}
-.raid-scene .art { width: min(25%, 76px); height: auto; }
-.raid-scene .art.hk { width: min(36%, 108px); height: auto; }
-.raid-scene .art svg { display: block; width: 100%; height: auto; }
+.raid-scene { overflow: hidden; }
 .raid-scene.is-attacking .hk { animation: raid-advance 2.8s ease-in-out infinite; }
 .raid-scene.is-blocked .art:nth-child(2) { animation: raid-shield-pulse .55s ease-out; }
 .raid-scene.is-hit .art:first-child { animation: raid-wall-hit .48s ease-out; }

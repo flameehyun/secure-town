@@ -204,29 +204,6 @@
       '<g><circle cx="84" cy="150" r="2" fill="#F8B7C0"/><circle cx="92" cy="154" r="1.8" fill="#fff"/><circle cx="76" cy="157" r="1.8" fill="#FFE48F"/><circle cx="232" cy="151" r="2" fill="#C9B8F0"/><circle cx="242" cy="156" r="1.8" fill="#F8B7C0"/><circle cx="224" cy="158" r="1.7" fill="#fff"/><circle cx="30" cy="164" r="1.8" fill="#FFE48F"/><circle cx="296" cy="164" r="1.8" fill="#F8B7C0"/></g>' +
       '<g fill="#5FA34C"><path d="M70 166q2-6 4 0zM250 168q2-6 4 0zM120 172q2-5 4 0zM200 172q2-5 4 0z"/></g>' +
       '</svg>',
-    raidWall:
-      '<svg viewBox="0 0 100 88"><defs><linearGradient id="raid-brick" x2=".35" y2="1"><stop stop-color="#F2C58E"/><stop offset="1" stop-color="#A85E42"/></linearGradient></defs>' +
-      '<ellipse cx="50" cy="79" rx="43" ry="6" fill="#080C19" opacity=".7"/>' +
-      '<path d="M71 21l17 9v43L71 79z" fill="#694034" stroke="#3D292B" stroke-width="3"/>' +
-      '<path d="M10 20h16v11h15V20h17v11h15V20h9v56H10z" fill="url(#raid-brick)" stroke="#59382F" stroke-width="3" stroke-linejoin="round"/>' +
-      '<path d="M11 44h70M11 55h70M11 66h70M25 33v11m29-11v11M37 44v11m27-11v11M24 55v11m29-11v11M37 66v10m27-10v10" fill="none" stroke="#89503B" stroke-width="2"/>' +
-      '<path d="M13 22h11m19 0h13m19 0h5M14 47h16m26 11h22" stroke="#FFE6BD" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></svg>',
-    raidShield:
-      '<svg viewBox="0 0 90 94"><defs><linearGradient id="raid-shield" x2=".6" y2="1"><stop stop-color="#C2FAAD"/><stop offset=".46" stop-color="#67BB78"/><stop offset="1" stop-color="#28746E"/></linearGradient></defs>' +
-      '<ellipse cx="45" cy="87" rx="29" ry="4" fill="#071522" opacity=".7"/>' +
-      '<path d="M45 7l31 11v25c0 20-12 34-31 44-19-10-31-24-31-44V18z" fill="url(#raid-shield)" stroke="#CBF7CD" stroke-width="4" stroke-linejoin="round"/>' +
-      '<path d="m45 16 23 8v19c0 15-8 26-23 35-15-9-23-20-23-35V24z" fill="none" stroke="#255B61" stroke-opacity=".7" stroke-width="2"/>' +
-      '<path d="m32 45 9 9 18-20" fill="none" stroke="#F1FFE4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<path d="M27 30l-5 2m44 24 5-5" stroke="#ECFFD7" stroke-width="2" stroke-linecap="round"/></svg>',
-    raidIntruders:
-      '<svg viewBox="0 0 138 94"><defs><linearGradient id="raid-hood" x2=".25" y2="1"><stop stop-color="#607599"/><stop offset="1" stop-color="#191C36"/></linearGradient></defs>' +
-      '<ellipse cx="72" cy="83" rx="56" ry="7" fill="#070A15" opacity=".75"/>' +
-      '<path d="M13 79c0-23 7-39 24-48 18 6 31 24 31 49l-13 3H23z" fill="url(#raid-hood)" stroke="#9CAED0" stroke-width="2"/>' +
-      '<path d="M24 59q11-17 26-4l6 12q-16 7-33 1z" fill="#151B30"/><path d="M31 62h5m8-2h5" stroke="#FFBF83" stroke-width="3" stroke-linecap="round"/>' +
-      '<path d="M57 81c1-30 12-51 34-67 23 9 36 31 36 67l-18 4H73z" fill="url(#raid-hood)" stroke="#B4C7EA" stroke-width="2.5"/>' +
-      '<path d="M67 58c6-16 14-25 25-30 13 5 21 16 25 31-15 10-36 10-50-1z" fill="#13182D"/>' +
-      '<path d="m77 51 9 2m10 0 10-4" stroke="#FFB671" stroke-width="4" stroke-linecap="round"/>' +
-      '<path d="m90 18 7 3m19 45 4 8M16 53l4-7" stroke="#DAE5FE" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/></svg>',
     hackers:
       '<svg viewBox="0 0 140 110"><g fill="#0D1117" stroke="#5D6B7A" stroke-width="2">' +
       '<path d="M20 108V60a22 22 0 0 1 44 0v48z"/><path d="M70 108V48a26 26 0 0 1 52 0v60z"/></g>' +

@@ -472,6 +472,8 @@
     var stage = started ? Town.stage(town) : { step: 1, name: '시골 마을' };
     var night = document.body.classList.contains('raid-mode');
     world.className = 'stage-' + stage.step + (night ? ' night' : '') + (town.shakenOn === Store.today() ? ' shaken' : '') + (night ? '' : ' tod-' + timeOfDay());
+    var previousBuildings = world.querySelector('.w-buildings');
+    var buildingsScroll = previousBuildings ? previousBuildings.scrollTop : 0;
     world.textContent = '';
 
     if (started) {
@@ -494,7 +496,8 @@
       var bump = state.bump;   // 방금 벽돌이 쌓인 건물 (한 번만 튄다)
       state.bump = null;
       var row = h('div', { class: 'w-buildings', role: 'group', 'aria-label': '내 마을 건물 · 누르면 그 분야 점검' });
-      var built = Town.built(town);
+      var subjects = Town.subjects();
+      var built = subjects.slice(0, stage.slots);
       // 단계별 구분선: 그 단계에서 열린 자리 앞에 '🌾 시골 마을'·'🏘️ 읍내'… 선을 둔다
       var tierAt = function (i) { var prev = 0; for (var k = 0; k < Town.STAGES.length; k++) { var st = Town.STAGES[k]; if (st.slots > prev && i === prev) return st; prev = st.slots; } return null; };
       var tierLine = function (st) {
@@ -520,13 +523,32 @@
       // 건물 뒤에 빈 칸 하나만: 기본 5개 + 빈 칸 1 = 6칸(3줄)이 화면 가운데, 분야가 늘면 위로 쌓인다
       var free = stage.slots - built.length;
       if (free > 0 && tierAt(built.length)) row.appendChild(tierLine(tierAt(built.length)));   // 새 단계에서 막 열린 빈 자리 앞에도 구분선
-      if (free > 0) {
-        row.appendChild(h('button', { type: 'button', class: 'w-plot', onclick: function () { state.manageSubjects = true; go('note'); } },
-          h('span', { class: 'plot-plus', 'aria-hidden': 'true' }, '+'), '분야 추가', h('span', null, '빈 땅 ' + free + '칸')));
-      } else if (stage.next) {
+      if (free === 0 && stage.next) {
         row.appendChild(h('div', { class: 'w-plot locked' }, '🔒', h('span', null, stage.next + '에서 ' + (stage.nextSlots - stage.slots) + '칸 더')));
       }
+      row.appendChild(h('button', { type: 'button', class: 'w-plot', onclick: function () { state.manageSubjects = true; go('note'); } },
+        h('span', { class: 'plot-plus', 'aria-hidden': 'true' }, '+'), '분야 추가', free > 0 ? h('span', null, '빈 땅 ' + free + '칸') : null));
+      var waiting = subjects.slice(stage.slots);
+      if (waiting.length) {
+        row.appendChild(h('div', { class: 'w-tier' }, h('span', null, '추가 학습 분야')));
+        waiting.forEach(function (s) {
+          var hasQuestions = all.some(function (q) { return q.subject === s.name; });
+          row.appendChild(h('button', { class: 'w-bld waiting-subject', type: 'button', disabled: !!state.raid,
+            'aria-label': s.name + (hasQuestions ? ' 점검 시작' : ' 문제 추가'),
+            onclick: function () {
+              if (hasQuestions) { startCheck({ subject: s.name }); return; }
+              state.noteSubject = s.name;
+              state.addOpen = true;
+              go('note');
+              document.getElementById('term').focus();
+            } },
+            h('div', { class: 'w-art' }, art(s.art)),
+            h('b', null, s.name),
+            h('span', { class: 'w-meta' }, hasQuestions ? '점검 시작' : '문제 추가')));
+        });
+      }
       world.appendChild(row);
+      row.scrollTop = buildingsScroll;
       // 오른쪽: 지평선부터 지킴이 앞까지 듬성듬성 보안 마을 풍경 (멀수록 작게)
       var re = currentReaction();   // 점검에서 막 답했으면 지킴이가 반응한다
       // 마을 특색이 생기면 그 분야 건물이 풍경 곳곳에 들어서고, 언덕에 마을 팻말이 선다
@@ -1157,7 +1179,7 @@
     }
     frag.appendChild(grid);
     if (waiting.length > locked) {
-      frag.appendChild(h('p', { class: 'grid-note' }, '분야 ' + (waiting.length - locked) + '개가 더 기다리고 있어요. 마을이 자라면 지어져요.'));
+      frag.appendChild(h('p', { class: 'grid-note' }, '건물 자리를 기다리는 분야도 분야별 점검에서 공부할 수 있어요.'));
     }
 
     // 오늘 할 일
@@ -1344,7 +1366,7 @@
     var add = h('input', { class: 'input', maxlength: Town.NAME_MAX, placeholder: '새 분야 (예: 웹 해킹)', 'aria-label': '새 분야 이름' });
     return h('section', { class: 'card subject-manager' },
       h('h2', { class: 'card-title' }, '내 공부 분야'),
-      h('p', { class: 'muted' }, '분야마다 마을에 건물이 하나씩 지어져요. 새 분야에는 \'내 문제 추가\'로 문제를 넣어 주세요.'),
+      h('p', { class: 'muted' }, '새 분야에 문제를 넣으면 바로 점검할 수 있어요. 건물은 마을에 자리가 열리면 들어와요.'),
       rows,
       h('form', { class: 'subject-row add', onsubmit: function (e) {
         e.preventDefault();
@@ -1536,12 +1558,9 @@
           h('b', null, sub.name),
           h('span', null, qs.length ? '문제 ' + qs.length + '개' + (vuln ? ' · 오답 ' + vuln : '') : '문제를 추가해 주세요'))));
     });
-    // 빈자리: 분야 추가 (분야 관리로 바로 간다)
-    if (Town.subjects().length < Town.SUBJECT_MAX) {
-      grid.appendChild(h('button', { class: 'subject-btn add-subject', type: 'button', onclick: function () { state.manageSubjects = true; go('note'); } },
-        h('span', { class: 'plus-ic', 'aria-hidden': 'true' }, '+'),
-        h('span', { class: 'subject-text' }, h('b', null, '분야 추가'), h('span', null, '내가 공부하는 분야를 더해요'))));
-    }
+    grid.appendChild(h('button', { class: 'subject-btn add-subject', type: 'button', onclick: function () { state.manageSubjects = true; go('note'); } },
+      h('span', { class: 'plus-ic', 'aria-hidden': 'true' }, '+'),
+      h('span', { class: 'subject-text' }, h('b', null, '분야 추가'), h('span', null, '내가 공부하는 분야를 더해요'))));
     frag.appendChild(grid);
     return frag;
   }
@@ -2091,7 +2110,7 @@
       h('span', null, '막아낸 공격 ' + r.blocked + ' · ' + r.need + '개 이상 성공')));
     var sceneState = r.feedback ? (r.feedback.ok ? ' is-blocked' : ' is-hit') : ' is-attacking';
     frag.appendChild(h('div', { class: 'raid-scene' + sceneState, 'aria-hidden': 'true' },
-      h('div', { class: 'art' }, art('raidWall')), h('div', { class: 'art' }, art('raidShield')), h('div', { class: 'art hk' }, art('raidIntruders'))));
+      h('div', { class: 'art' }, art('wall')), h('div', { class: 'art' }, art('shieldSmall')), h('div', { class: 'art hk' }, art('hackers'))));
 
     var input = h('input', { class: 'input', id: 'raid-answer', autocomplete: 'off', placeholder: '용어를 입력하고 Enter', disabled: !!r.feedback, 'data-autofocus': !r.feedback });
     var fb = r.feedback;
