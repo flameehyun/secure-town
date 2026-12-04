@@ -627,27 +627,41 @@
             h('small', null, buildings[index]),
             active ? h('span', { class: 'stage-tooltip-current' }, '현재') : null);
         }))));
-    var anchor = h('span', { class: 'w-stage w-stage-preview', tabindex: 0, 'aria-describedby': 'stage-tooltip' },
-      stageIcon(stage.step, 'w-stage-icon'), stage.name);
+    var pinned = false;
+    var toggle = h('button', { class: 'w-stage-toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'stage-tooltip',
+      onclick: function () {
+        pinned = !pinned;
+        if (pinned) show();
+        else tooltip.hidden = true;
+        toggle.setAttribute('aria-expanded', String(!tooltip.hidden));
+      } }, '단계 보기');
+    var anchor = h('span', { class: 'w-stage w-stage-preview' },
+      stageIcon(stage.step, 'w-stage-icon'), stage.name, toggle);
     function show() {
       if (document.querySelector('dialog[open]')) return;
       var r = anchor.getBoundingClientRect();
       tooltip.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
       tooltip.style.top = r.bottom + 'px';
       tooltip.style.left = Math.max(12, Math.min(r.right - tooltip.offsetWidth, innerWidth - tooltip.offsetWidth - 12)) + 'px';
     }
     function leave(event) {
-      if (tooltip.contains(event.relatedTarget) || anchor.contains(event.relatedTarget)) return;
-      if (event.type === 'mouseleave' && document.activeElement === anchor) return;
-      if (event.type === 'blur' && (anchor.matches(':hover') || tooltip.matches(':hover'))) return;
+      if (pinned || tooltip.contains(event.relatedTarget) || anchor.contains(event.relatedTarget)) return;
       tooltip.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
     }
     anchor.addEventListener('mouseenter', show);
     anchor.addEventListener('mouseleave', leave);
-    anchor.addEventListener('focus', show);
-    anchor.addEventListener('blur', leave);
+    toggle.addEventListener('blur', function (event) {
+      pinned = false;
+      leave(event);
+    });
     anchor.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') tooltip.hidden = true;
+      if (event.key === 'Escape') {
+        pinned = false;
+        tooltip.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+      }
     });
     tooltip.addEventListener('mouseleave', leave);
     document.body.appendChild(tooltip);

@@ -207,3 +207,14 @@ body.theme-mint:not(.raid-mode):not(.raid-loss) .screen {
   border: 1.5px solid #C99335;
 }
 .stat-tip .stat-tip-title .coin-dot::before { content: none; }
+
+.w-stage-toggle, .stage-btn .stage-more {
+  display: inline-block; color: inherit; background: #ffffff78;
+  border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 27%, transparent);
+  border-radius: 999px; padding: 3px 8px; font: 700 11px/1.25 var(--font-body);
+  white-space: nowrap; text-decoration: none;
+}
+.w-stage-toggle { margin-inline-start: 4px; cursor: pointer; }
+.w-stage-toggle:is(:hover, :focus-visible), .stage-btn:is(:hover, :focus-visible) .stage-more {
+  background: #ffffffbd;
+}
