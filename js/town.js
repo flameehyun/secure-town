@@ -16,7 +16,7 @@
   var SLOTS = { 1: 6, 2: 8 }; // 첫 두 단계 자리 수 (분야 관리 안내문에서 쓴다)
   var NAME_MAX = 12;          // 분야 이름 최대 글자 수
 
-  var DEFAULTS = ['네트워크', '클라우드', '데이터베이스', '정보보안', '리눅스'];
+  var DEFAULTS = ['네트워크', '클라우드', '데이터베이스', '정보보안', '리눅스', '프로그래밍 언어'];
   // 이름이 알려진 분야는 어울리는 건물로, 나머지는 '<분야> 연구소'로 짓는다
   var KNOWN = {
     '네트워크': { building: '방화벽 성벽', art: 'wall' },
@@ -24,6 +24,7 @@
     '데이터베이스': { building: '데이터 센터', art: 'server' },
     '정보보안': { building: '보안 관제탑', art: 'tower' },
     '도커': { building: '컨테이너 항구', art: 'port' },
+    '프로그래밍 언어': { building: '코딩 연구소', art: 'laptop' },
     '리눅스': { building: '서버 농장', art: 'terminal' }
   };
 
@@ -56,16 +57,27 @@
       Store.saveSettings(st);
       changed = true;
     }
+    if (!st.programmingDefault) {
+      var programming = Store.loadRenames()['프로그래밍 언어'] || '프로그래밍 언어';
+      if (!list.some(function (s) { return s.name === programming; })) list.push(makeSubject(programming));
+      st.programmingDefault = true;
+      Store.saveSettings(st);
+      changed = true;
+    }
     if (changed) Store.saveSubjects(list);
     return list;
   }
 
-  // 분야 목록. 처음이면 기본 5개 + 예전 버전 카드에 있던 분야를 이어 붙인다.
+  // 분야 목록. 처음이면 기본 6개 + 예전 버전 카드에 있던 분야를 이어 붙인다.
   function subjects() {
     var list = Store.loadSubjects();
     if (list && list.length) return upgrade(list);
     var st0 = Store.loadSettings();
-    if (!st0.linuxDefault) { st0.linuxDefault = true; Store.saveSettings(st0); }
+    if (!st0.linuxDefault || !st0.programmingDefault) {
+      st0.linuxDefault = true;
+      st0.programmingDefault = true;
+      Store.saveSettings(st0);
+    }
     list = DEFAULTS.map(makeSubject);
     var names = Object.create(null);
     list.forEach(function (s) { names[s.name] = true; });

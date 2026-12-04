@@ -731,7 +731,7 @@
     };
     frag.appendChild(fold('이렇게 놀아요', null,
       h('ol', { class: 'steps' },
-        h('li', null, h('b', null, '점검하기'), '한 판 10문제를 풀어요. 네트워크·클라우드·데이터베이스(SQLD 포함)·정보보안·리눅스 기본 문제 ' + window.BANK.length + '개가 들어 있고, 몇 판이든 할 수 있어요.'),
+        h('li', null, h('b', null, '점검하기'), '한 판 10문제를 풀어요. 네트워크·클라우드·데이터베이스(SQLD 포함)·정보보안·리눅스·프로그래밍 언어 기본 문제 ' + window.BANK.length + '개가 들어 있고, 몇 판이든 할 수 있어요.'),
         h('li', null, h('b', null, '마을 보기'), '맞힌 만큼 그 분야 건물에 벽돌이 쌓여 건물이 자라요. 틀리면 그 건물에 금(취약점)이 가요.'),
         h('li', null, h('b', null, '오답 노트'), '틀린 문제는 오답 노트에 자동으로 쌓여요. 다시 풀어서 맞히면 패치 완료! 내가 공부한 개념을 문제로 추가할 수도 있어요.'),
         h('li', null, h('b', null, '해커 습격'), '건물을 4개 지으면 해커가 처음 찾아오고, 읍내부터는 언제 올지 몰라요(늦어도 7일 안). 코인으로 산 아이템으로 대비하세요. 연습 습격은 언제든 할 수 있어요.'))));
@@ -861,7 +861,7 @@
     var curLang = s.quizLang === 'en' ? 'en' : 'ko';
     frag.appendChild(h('section', { class: 'card' },
       h('h2', { class: 'card-title' }, '출제 언어'),
-      h('p', { class: 'muted' }, '기본 문제 72개의 문제와 정답을 어떤 언어로 낼지 골라요.', h('br'), '영어로 풀면 자격증·실무 영어 용어에도 익숙해져요.'),
+      h('p', { class: 'muted' }, '문제와 정답을 어떤 언어로 낼지 골라요.', h('br'), '영어로 풀면 자격증·실무 영어 용어에도 익숙해져요.'),
       h('div', { class: 'seg lang-seg', role: 'radiogroup', 'aria-label': '출제 언어' }, [['ko', '한글 출제'], ['en', 'English']].map(function (o) {
         return h('button', { class: 'seg-btn', type: 'button', role: 'radio', 'aria-checked': String(curLang === o[0]),
           onclick: function () { s.quizLang = o[0]; Store.saveSettings(s); render(); UI.toast(o[0] === 'en' ? '다음 판부터 영어로 출제해요 · 직접 입력은 한글 용어도 정답' : '다음 판부터 한글로 출제해요 · 직접 입력은 영어 용어도 정답'); } }, o[1]);
@@ -1281,6 +1281,13 @@
     return frag;
   }
 
+  function questionCode(card) {
+    return card.code ? h('pre', { tabindex: 0, 'aria-label': card.codeLang + ' 코드',
+      style: { overflowX: 'auto', margin: '10px 0', padding: '12px', borderRadius: '8px',
+        background: 'var(--paper)', border: '1px solid var(--line)', color: 'var(--ink)',
+        fontSize: '14px', lineHeight: '1.55' } }, h('code', null, card.code)) : null;
+  }
+
   function wrongItem(q) {
     var tags = h('div', { class: 'tags' }, h('span', { class: 'tag' }, q.subject));
     if (q.wrong) tags.appendChild(h('span', { class: 'tag' + (q.vulnerable ? ' warn' : '') }, '틀린 횟수 ' + q.wrong + (q.lastWrong ? ' · ' + q.lastWrong.slice(5).replace('-', '/') : '')));
@@ -1289,6 +1296,8 @@
       h('div', { class: 'body' },
         h('div', { class: 'row' }, h('strong', null, q.term), starsEl(q.stars)),
         h('div', null, q.desc),
+        questionCode(q),
+        q.explain ? h('p', { class: 'muted' }, q.explain) : null,
         tags));
   }
 
@@ -1428,10 +1437,11 @@
       h('div', { class: 'qtags' }, h('span', { class: 'tag' }, q.card.subject), q.card.cert ? h('span', { class: 'tag cert' }, q.card.cert) : null, h('span', { class: 'tag' }, q.label)),
       h('p', { class: 'question', lang: q.lang === 'en' ? 'en' : 'ko' }, q.lang === 'en'
         ? (q.type === 'term' ? 'What does "' + q.prompt + '" mean?' : q.prompt + (q.type === 'meaning' ? ' — which term is this?' : ''))
-        : (q.type === 'term' ? '"' + q.prompt + '"의 뜻은?' : q.prompt + (q.type === 'meaning' ? ' 이것은?' : '')))));
+        : (q.type === 'term' ? '"' + q.prompt + '"의 뜻은?' : q.prompt + (q.type === 'meaning' ? ' 이것은?' : ''))),
+      questionCode(q.card)));
 
     if (q.type === 'input') {
-      var input = h('input', { class: 'input', id: 'answer', autocomplete: 'off', placeholder: '용어를 입력하고 Enter', disabled: !!s.answered, 'data-autofocus': !s.answered });
+      var input = h('input', { class: 'input', id: 'answer', autocomplete: 'off', placeholder: q.card.scenario ? '정답을 입력하고 Enter' : '용어를 입력하고 Enter', disabled: !!s.answered, 'data-autofocus': !s.answered });
       if (s.answered) input.value = s.answered.given;
       frag.appendChild(h('form', { class: 'options', onsubmit: function (e) { e.preventDefault(); if (!s.answered) answer(input.value); } },
         h('label', { class: 'field', for: 'answer', style: { marginBottom: 0 } }, h('span', { class: 'answer-label' }, '정답 입력'), input),
@@ -1464,6 +1474,7 @@
             ? (a.comboBonus ? '🔥 ' + a.combo + '연속 콤보 보너스! ' : '') + (a.patched ? '취약점 패치! ' : '') +
               Town.subjectInfo(q.card.subject).building + ' 벽돌 +' + a.bricks + (a.bricks > 1 ? ' (매일 공부 가속)' : '') + ' · 코인 +' + a.coins + ' · 방패 +' + a.delta
             : '오답 노트에 담았어요 · 방패 ' + a.delta))));
+      if (q.card.explain) frag.appendChild(h('p', { class: 'card' }, q.card.explain));
       var last = s.index === total - 1;
       frag.appendChild(h('button', { class: 'btn next-btn', type: 'button', 'data-autofocus': true, onclick: last ? finishCheck : nextQuestion }, (last ? '결과 보기' : '다음 문제') + ' (Enter)'));
     } else {
@@ -1530,12 +1541,12 @@
       frag.appendChild(h('section', { class: 'card suggest-card' },
         h('span', { class: 'suggest-ic', 'aria-hidden': 'true' }, '🐧'),
         h('div', null, h('b', null, '리눅스 명령어도 공부해 볼까요?'),
-          h('span', { class: 'muted' }, 'ls · grep · chmod · ssh 같은 명령어 18문제 · 마을에 서버 농장이 생겨요')),
+          h('span', { class: 'muted' }, '기본 명령어와 권한·로그를 연습해요 · 마을에 서버 농장이 생겨요')),
         h('button', { class: 'btn slim', type: 'button', onclick: function () {
           var err = Town.addSubject('리눅스');
           if (err) { UI.toast(err); return; }
           render();
-          UI.toast('리눅스 분야를 추가했어요 · 명령어 18문제가 생겼어요');
+          UI.toast('리눅스 분야를 추가했어요');
         } }, '추가')));
     }
 
@@ -2108,11 +2119,12 @@
     frag.appendChild(h('div', { class: 'raid-scene' + sceneState, 'aria-hidden': 'true' },
       h('div', { class: 'art' }, art('wall')), h('div', { class: 'art' }, art('shieldSmall')), h('div', { class: 'art hk' }, art('hackers'))));
 
-    var input = h('input', { class: 'input', id: 'raid-answer', autocomplete: 'off', placeholder: '용어를 입력하고 Enter', disabled: !!r.feedback, 'data-autofocus': !r.feedback });
+    var input = h('input', { class: 'input', id: 'raid-answer', autocomplete: 'off', placeholder: card.scenario ? '정답을 입력하고 Enter' : '용어를 입력하고 Enter', disabled: !!r.feedback, 'data-autofocus': !r.feedback });
     var fb = r.feedback;
     frag.appendChild(h('section', { class: 'card raid-q' },
       h('div', { class: 'qtags' }, h('span', { class: 'tag' }, '직접 입력 · ' + card.subject)),
       h('p', { class: 'question', lang: card.lang === 'en' ? 'en' : 'ko' }, card.desc),
+      questionCode(card),
       h('form', { onsubmit: function (e) { e.preventDefault(); if (!r.feedback) raidAnswer(input.value); } },
         h('label', { class: 'field', for: 'raid-answer', style: { margin: '10px 0' } }, h('span', null, '정답 입력'), input),
         fb ? h('p', { class: 'raid-fb ' + (fb.ok ? 'ok' : 'bad'), role: 'status' },
@@ -2140,7 +2152,7 @@
     // 습격이 이미 끝났거나, 답을 처리하는 중이거나, 멈춘 상태면 무시한다 (늦게 도착한 입력이 두 번 반영되지 않게)
     if (!r || r.feedback || r.pausedAt || state.tab !== 'raid') return;
     var card = r.cards[r.index];
-    var ok = Quiz.isCorrect({ type: 'input', answer: card.term, alias: card.alias }, given);
+    var ok = Quiz.isCorrect({ type: 'input', answer: card.term, alias: card.alias, exactOutput: !!card.code }, given);
     var byShield = false;
     Quiz.applyResult(card, ok);   // 습격에서 틀린 문제도 오답 노트에 쌓인다
     if (!ok && r.shield > 0) { r.shield--; byShield = true; }   // 방어 방패가 오답 1번을 막는다

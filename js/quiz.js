@@ -31,6 +31,8 @@
       var useEn = L === 'en' && en;
       return {
         id: b.id, bank: true, lang: useEn ? 'en' : 'ko', cert: b.cert || null, optional: !!b.optional,
+        scenario: !!b.scenario, code: b.code || '', codeLang: b.codeLang || '',
+        explain: (useEn && en.explain) || b.explain || '',
         term: useEn ? en.term : b.term,
         desc: useEn ? en.desc : b.desc,
         alias: useEn ? en.alias.concat([b.term], b.alias) : b.alias.concat(en ? [en.term].concat(en.alias) : []),
@@ -66,10 +68,15 @@
 
   // 같은 분야의 다른 문제 3개를 오답 보기로 쓴다. 3개가 안 되면 직접 입력 문제.
   function makeQuestion(card, all) {
-    var seen = {};
+    if (card.scenario) {
+      var label = card.code ? card.codeLang : (card.lang === 'en' ? 'Scenario' : '상황형');
+      return { card: card, type: 'input', label: label, prompt: card.desc, answer: card.term,
+        alias: card.alias, exactOutput: !!card.code, lang: card.lang };
+    }
+    var seen = Object.create(null);
     seen[normalize(card.term)] = true;
     var others = shuffle(all.filter(function (c) {
-      if (c.id === card.id || c.subject !== card.subject) return false;
+      if (c.scenario || c.id === card.id || c.subject !== card.subject) return false;
       var k = normalize(c.term);
       if (seen[k]) return false;
       seen[k] = true;
@@ -100,6 +107,7 @@
 
   function isCorrect(q, answer) {
     if (q.type !== 'input') return answer === q.answerId;
+    if (q.exactOutput) return String(answer).trim() === q.answer;
     var a = normalize(answer);
     if (!a) return false;
     return [q.answer].concat(q.alias || []).some(function (t) { return normalize(t) === a; });
