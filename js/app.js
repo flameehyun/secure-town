@@ -615,7 +615,6 @@
       h('div', { class: 'scene-chars' },
         UI.CHARACTERS.map(function (c) { return UI.character(c.key, 'happy', 'scene-char'); })));
 
-    var stage = started ? Town.stage(town) : null;
     var name = h('input', { class: 'title-name-input', id: 'title-owner', maxlength: OWNER_MAX,
       autocomplete: 'nickname', placeholder: '예: 블루', value: state.onboardName,
       'aria-describedby': 'title-name-suffix' });
@@ -626,12 +625,7 @@
       h('span', { class: 'title-pill' }, art('shieldSmall'), '보안 지킴이 되기'),
       h('p', { class: 'tagline' }, '문제를 풀수록 마을이 자라고, 틀린 문제를 고칠수록 단단해져요.'),
       started
-        ? h('div', { class: 'title-actions' },
-            h('p', { class: 'title-sub' },
-              h('span', null, art('house'), townTitle(town)),
-              h('span', null, stageIcon(stage.step, 'title-status-icon'), stage.name),
-              h('span', null, h('span', { 'aria-hidden': 'true' }, '🔥'), '연속 ' + town.streak + '일')),
-            playButton)
+        ? h('div', { class: 'title-actions' }, playButton)
         : h('form', { class: 'title-actions', onsubmit: function (event) {
             event.preventDefault();
             state.onboardName = name.value.trim();
@@ -2066,6 +2060,15 @@
     return frag;
   }
 
+  function restartPracticeButton() {
+    return h('button', { class: 'restart-btn on-raid', type: 'button', onclick: function () {
+      confirmGameRestart('연습 습격 시작 화면으로 돌아갈까요?', '진행 중인 연습이 끝나요. 시작 화면에서 다시 도전할 수 있어요.', '습격 시작 화면으로', function () {
+        state.raid = null;
+        go('raid');
+      });
+    } }, '↺ 처음부터 다시');
+  }
+
   function renderRaidPlay() {
     var r = state.raid;
     var total = r.cards.length;
@@ -2078,7 +2081,7 @@
     if (r.pausedAt) {   // 멈춘 시점의 남은 시간을 그대로 보여 준다
       var leftP = Math.max(0, Math.ceil((r.deadline - r.pausedAt) / 1000));
       clock.textContent = String(Math.floor(leftP / 60)).padStart(2, '0') + ':' + String(leftP % 60).padStart(2, '0');
-      frag.appendChild(pausedCard());
+      frag.appendChild(pausedCard(r.practice ? restartPracticeButton() : null));
       return frag;
     }
     frag.appendChild(h('div', { class: 'row raid-meta' }, h('b', null, '방어벽 내구도'), h('span', null, wall + '%' + (r.shield ? ' · 🛡️ 방패 1' : ''))));
@@ -2088,7 +2091,7 @@
       h('span', null, '막아낸 공격 ' + r.blocked + ' · ' + r.need + '개 이상 성공')));
     var sceneState = r.feedback ? (r.feedback.ok ? ' is-blocked' : ' is-hit') : ' is-attacking';
     frag.appendChild(h('div', { class: 'raid-scene' + sceneState, 'aria-hidden': 'true' },
-      h('div', { class: 'art' }, art('wall')), h('div', { class: 'art' }, art('shieldSmall')), h('div', { class: 'art hk' }, art('hackers'))));
+      h('div', { class: 'art' }, art('raidWall')), h('div', { class: 'art' }, art('raidShield')), h('div', { class: 'art hk' }, art('raidIntruders'))));
 
     var input = h('input', { class: 'input', id: 'raid-answer', autocomplete: 'off', placeholder: '용어를 입력하고 Enter', disabled: !!r.feedback, 'data-autofocus': !r.feedback });
     var fb = r.feedback;
@@ -2105,10 +2108,7 @@
     }
     frag.appendChild(h('div', { class: 'play-actions' },
       r.feedback ? null : pauseButton(),
-      r.practice ? h('button', { class: 'restart-btn on-raid', type: 'button', onclick: function () {
-        if (!window.confirm('연습 습격을 처음부터 다시 할까요?')) return;
-        state.raid = null; startRaid(true);
-      } }, '↺ 처음부터 다시') : null));
+      r.practice && !r.feedback ? restartPracticeButton() : null));
 
     var tick = function () {
       var left = Math.max(0, Math.ceil((r.deadline - Date.now()) / 1000));
@@ -2144,6 +2144,8 @@
   function finishRaid() {
     var r = state.raid;
     if (!r) return;
+    var confirmation = document.querySelector('.restart-dialog[open]');
+    if (confirmation) confirmation.close();
     var win = r.blocked >= r.need;
     var timedOut = r.index < r.cards.length;   // 문제를 다 풀기 전에 시간이 끝났다
     var result = { practice: r.practice, gang: r.gang, win: win, blocked: r.blocked, total: r.cards.length, need: r.need, rewards: [], timedOut: timedOut };
@@ -2240,10 +2242,6 @@
       h('p', { class: 'muted' }, '시간이 멈춰 있어요. 계속하면 멈춘 시점부터 이어져요.'),
       h('button', { class: 'btn', type: 'button', 'data-autofocus': true, onclick: resume }, '계속하기 (Enter / P)'), restart);
   }
-  // 다른 창·탭으로 가면 자동으로 멈춘다 (돌아왔을 때 시간이 다 지나 실패하지 않게)
-  document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); });
-  window.addEventListener('blur', pause);
-
   /* ---------- 키보드 ---------- */
   // 점검: 숫자키 1~4로 보기 고르기 (Enter는 포커스된 버튼·입력창이 처리한다)
   document.addEventListener('keydown', function (e) {

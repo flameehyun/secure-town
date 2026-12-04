@@ -2499,7 +2499,10 @@ body.raid-mode {
   background-attachment: fixed !important;
 }
 body.raid-mode .tabbar { background: #0B0F1A !important; border-top-color: #2A3350 !important; }
-body.raid-mode .raid-scene { background: linear-gradient(180deg, #0B0F1A, #161E33) !important; border-color: #2A3350 !important; }
+body.raid-mode .raid-scene {
+  background: radial-gradient(ellipse at 48% 90%, #24444e 0%, #17253a 48%, #101729 82%);
+  border-color: #405674;
+}
 body.raid-mode .card { border-color: #3A4466 !important; box-shadow: 0 5px 0 #1D2440, 0 0 0 1px rgba(255, 90, 90, .08) !important; }
 body.raid-mode .raid-bar { background: #1A2035 !important; border-color: #2F3858 !important; }
 body.raid-mode .eyebrow { color: #FF8A80 !important; }
@@ -2661,16 +2664,6 @@ body .hero-style .title-start-card .tagline {
   text-wrap: balance;
 }
 .hero-style .title-start-card .title-actions { padding-top: 12px; gap: 10px; }
-body .hero-style .title-start-card .title-sub {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 4px 13px;
-  margin: 0;
-  color: #503b32;
-  overflow-wrap: anywhere;
-}
-.title-start-card .title-sub > span { display: inline-flex; align-items: center; gap: 4px; }
 .hero-style .title-start-card .title-play {
   display: flex;
   justify-content: center;
@@ -2751,9 +2744,12 @@ body .hero-style .title-start-card .title-sub {
 .raid-scene {
   justify-content: center;
   align-items: center;
-  gap: clamp(10px, 3vw, 24px);
+  gap: clamp(8px, 2.5vw, 20px);
   overflow: hidden;
 }
+.raid-scene .art { width: min(25%, 76px); height: auto; }
+.raid-scene .art.hk { width: min(36%, 108px); height: auto; }
+.raid-scene .art svg { display: block; width: 100%; height: auto; }
 .raid-scene.is-attacking .hk { animation: raid-advance 2.8s ease-in-out infinite; }
 .raid-scene.is-blocked .art:nth-child(2) { animation: raid-shield-pulse .55s ease-out; }
 .raid-scene.is-hit .art:first-child { animation: raid-wall-hit .48s ease-out; }
