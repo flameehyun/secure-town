@@ -1802,15 +1802,15 @@
   function statPill(kind, town, align) {
     var boost = brickBoost(town);
     var info = {
-      streak: { icon: art('flame'), value: town.streak + '일', title: '🔥 연속 공부 ' + town.streak + '일',
-        lines: ['하루에 한 판 이상 풀면 하루씩 늘어요 (하루 건너뛰면 1일부터)',
+      streak: { icon: art('flame'), value: town.streak + '일', title: '연속 공부 ' + town.streak + '일',
+        lines: ['하루에 한 판 이상 풀면 하루씩 늘어요.',
           '3일부터 정답 벽돌 2장, 7일부터 3장 · 지금 ' + boost + '장',
           '7일마다 방패 +' + Store.STREAK_BONUS.week + ', 30일마다 +' + Store.STREAK_BONUS.month] },
-      shield: { icon: art('shield'), value: String(town.securityScore), title: '🛡 보안 점수(방패) ' + town.securityScore + ' / 100',
+      shield: { icon: art('shield'), tipIcon: 'shieldSmall', value: String(town.securityScore), title: '보안 점수(방패) ' + town.securityScore + ' / 100',
         lines: ['마을의 방어력이에요 · 정답 +' + SCORE.correct + ', 오답 노트 고치면 +' + SCORE.patchBonus + ' 더, 오답 ' + SCORE.wrong,
           '습격 방어 +' + RAID.winScore + ' · 습격에 뚫리면 ' + RAID.loseScore,
           '스마트 시티는 70, 시큐어 시티는 85 이상 필요 · 기준보다 ' + Town.SHIELD_GRACE + ' 넘게 떨어지면 단계가 내려가요'] },
-      coin: { icon: h('span', { class: 'coin-dot', 'aria-hidden': 'true' }), value: String(town.coins), title: '● 코인 ' + town.coins,
+      coin: { icon: h('span', { class: 'coin-dot', 'aria-hidden': 'true' }), value: String(town.coins), title: '코인 ' + town.coins,
         lines: ['정답 2개 (보너스 시간 안이면 5개), 콤보 보너스, 오늘의 미션, 습격 방어로 모아요',
           '습격 상점에서 방어 방패(30)·시간 연장(20)을 살 수 있어요'] }
     }[kind];
@@ -1828,7 +1828,7 @@
   function showTip(btn, info, align, pin) {
     hideTip(true);
     var el = h('div', { class: 'stat-tip ' + align, role: 'tooltip' },
-      h('b', null, info.title), info.lines.map(function (t) { return h('span', null, t); }));
+      h('b', { class: 'stat-tip-title' }, info.tipIcon ? art(info.tipIcon) : info.icon.cloneNode(true), info.title), info.lines.map(function (t) { return h('span', null, t); }));
     document.body.appendChild(el);
     var r = btn.getBoundingClientRect(), w = el.offsetWidth;
     var left = align === 'right' ? r.right - w : r.left;
