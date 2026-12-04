@@ -865,7 +865,7 @@
     var curLang = s.quizLang === 'en' ? 'en' : 'ko';
     frag.appendChild(h('section', { class: 'card' },
       h('h2', { class: 'card-title' }, '출제 언어'),
-      h('p', { class: 'muted' }, '기본 문제 72개의 문제와 정답을 어떤 언어로 낼지 골라요. 영어로 풀면 자격증·실무 영어 용어에도 익숙해져요.'),
+      h('p', { class: 'muted' }, '기본 문제 72개의 문제와 정답을 어떤 언어로 낼지 골라요.', h('br'), '영어로 풀면 자격증·실무 영어 용어에도 익숙해져요.'),
       h('div', { class: 'seg lang-seg', role: 'radiogroup', 'aria-label': '출제 언어' }, [['ko', '한글 출제'], ['en', 'English']].map(function (o) {
         return h('button', { class: 'seg-btn', type: 'button', role: 'radio', 'aria-checked': String(curLang === o[0]),
           onclick: function () { s.quizLang = o[0]; Store.saveSettings(s); render(); UI.toast(o[0] === 'en' ? '다음 판부터 영어로 출제해요 · 직접 입력은 한글 용어도 정답' : '다음 판부터 한글로 출제해요 · 직접 입력은 영어 용어도 정답'); } }, o[1]);
